@@ -1,5 +1,6 @@
 package kostov.owl;
 
+import kostov.i18n.L;
 import org.jetbrains.annotations.Nullable;
 
 import javax.swing.JPanel;
@@ -295,7 +296,7 @@ public final class OwlGraphPanel extends JPanel {
         g.scale(zoom, zoom);
         if (boxes.isEmpty()) {
             g.setColor(foreground);
-            g.drawString("Няма класове. Отвори .owl файл.", 8, 24);
+            g.drawString(L.t("No classes. Open an .owl file.", "Няма класове. Отвори .owl файл."), 8, 24);
             g.dispose();
             return;
         }

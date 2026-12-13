@@ -1,6 +1,7 @@
 package kostov.owl;
 
 import com.intellij.openapi.vfs.VirtualFile;
+import kostov.i18n.L;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.w3c.dom.Element;
@@ -181,39 +182,40 @@ public final class OwlIndex {
             case "ограничение", "restriction" -> restrictions(arg);
             case "аксиоми", "axioms" -> List.of(new Ref(summaryLine(), null));
             case "търси", "search" -> search(arg.isEmpty() ? q : arg);
-            default -> search(lower.startsWith("търси ") ? q.substring(q.indexOf(' ') + 1) : q);
+            default -> search(lower.startsWith("търси ") || lower.startsWith("search ")
+                    ? q.substring(q.indexOf(' ') + 1) : q);
         };
     }
 
     private @NotNull String summaryLine() {
-        return "Декларации " + declarations
-                + ", логически аксиоми " + logicalAxioms
-                + ", анотации " + annotations
-                + ", класове " + classes.size()
-                + ", индивиди " + individuals.size();
+        return L.t("Declarations ", "Декларации ") + declarations
+                + L.t(", logical axioms ", ", логически аксиоми ") + logicalAxioms
+                + L.t(", annotations ", ", анотации ") + annotations
+                + L.t(", classes ", ", класове ") + classes.size()
+                + L.t(", individuals ", ", индивиди ") + individuals.size();
     }
 
     private @NotNull List<Ref> one(@Nullable Entity entity) {
         if (entity == null) {
-            return List.of(new Ref("Няма такъв елемент", null));
+            return List.of(new Ref(L.t("No such element", "Няма такъв елемент"), null));
         }
         List<Ref> lines = new ArrayList<>();
         lines.add(new Ref(entity.display(), entity));
-        entity.parents.forEach(line -> lines.add(new Ref("супер: " + line, entity)));
-        entity.restrictions.forEach(line -> lines.add(new Ref("ограничение: " + line, entity)));
-        entity.equivalents.forEach(line -> lines.add(new Ref("еквивалент: " + line, entity)));
-        entity.types.forEach(line -> lines.add(new Ref("тип: " + line, entity)));
-        entity.links.forEach(line -> lines.add(new Ref("връзка: " + line, entity)));
-        entity.attributes.forEach(line -> lines.add(new Ref("атрибут: " + line, entity)));
-        entity.instances.forEach(line -> lines.add(new Ref("инстанция: " + line, find(individuals, line))));
-        entity.usages.forEach(line -> lines.add(new Ref("употреба: " + line, entity)));
+        entity.parents.forEach(line -> lines.add(new Ref(L.t("super: ", "супер: ") + line, entity)));
+        entity.restrictions.forEach(line -> lines.add(new Ref(L.t("restriction: ", "ограничение: ") + line, entity)));
+        entity.equivalents.forEach(line -> lines.add(new Ref(L.t("equivalent: ", "еквивалент: ") + line, entity)));
+        entity.types.forEach(line -> lines.add(new Ref(L.t("type: ", "тип: ") + line, entity)));
+        entity.links.forEach(line -> lines.add(new Ref(L.t("link: ", "връзка: ") + line, entity)));
+        entity.attributes.forEach(line -> lines.add(new Ref(L.t("attribute: ", "атрибут: ") + line, entity)));
+        entity.instances.forEach(line -> lines.add(new Ref(L.t("instance: ", "инстанция: ") + line, find(individuals, line))));
+        entity.usages.forEach(line -> lines.add(new Ref(L.t("usage: ", "употреба: ") + line, entity)));
         return lines;
     }
 
     private @NotNull List<Ref> childrenOf(String name) {
         Entity parent = find(classes, name);
         if (parent == null) {
-            return List.of(new Ref("Няма такъв клас", null));
+            return List.of(new Ref(L.t("No such class", "Няма такъв клас"), null));
         }
         List<Ref> lines = new ArrayList<>();
         classes.values().stream()
@@ -221,7 +223,7 @@ public final class OwlIndex {
                 .sorted(Comparator.comparing(entity -> entity.name))
                 .forEach(entity -> lines.add(new Ref(entity.display(), entity)));
         if (lines.isEmpty()) {
-            lines.add(new Ref("Няма директни подкласове", parent));
+            lines.add(new Ref(L.t("No direct subclasses", "Няма директни подкласове"), parent));
         }
         return lines;
     }
@@ -229,10 +231,10 @@ public final class OwlIndex {
     private @NotNull List<Ref> instancesOf(String name) {
         Entity clazz = find(classes, name);
         if (clazz == null) {
-            return List.of(new Ref("Няма такъв клас", null));
+            return List.of(new Ref(L.t("No such class", "Няма такъв клас"), null));
         }
         if (clazz.instances.isEmpty()) {
-            return List.of(new Ref("Няма инстанции", clazz));
+            return List.of(new Ref(L.t("No instances", "Няма инстанции"), clazz));
         }
         List<Ref> lines = new ArrayList<>();
         for (String instance : clazz.instances) {
@@ -252,7 +254,7 @@ public final class OwlIndex {
             }
         }
         if (lines.isEmpty()) {
-            lines.add(new Ref("Няма ограничение с това име", null));
+            lines.add(new Ref(L.t("No restriction with that name", "Няма ограничение с това име"), null));
         }
         return lines;
     }
@@ -267,7 +269,7 @@ public final class OwlIndex {
             }
         }
         if (lines.isEmpty()) {
-            lines.add(new Ref("Няма резултат", null));
+            lines.add(new Ref(L.t("No result", "Няма резултат"), null));
         }
         return lines;
     }
@@ -307,32 +309,32 @@ public final class OwlIndex {
         var root = new DefaultMutableTreeNode(fileName);
         root.add(overview());
         root.add(classHierarchy());
-        root.add(propertyTree("Обектни свойства", objectProperties, true));
-        root.add(propertyTree("Свойства за данни", dataProperties, false));
+        root.add(propertyTree(L.t("Object properties", "Обектни свойства"), objectProperties, true));
+        root.add(propertyTree(L.t("Data properties", "Свойства за данни"), dataProperties, false));
         root.add(individualTree());
         return root;
     }
 
     private DefaultMutableTreeNode overview() {
-        var node = new DefaultMutableTreeNode("Обзор");
+        var node = new DefaultMutableTreeNode(L.t("Overview", "Обзор"));
         if (!ontologyLabel.isBlank()) {
-            node.add(new DefaultMutableTreeNode("Име: " + ontologyLabel));
+            node.add(new DefaultMutableTreeNode(L.t("Name: ", "Име: ") + ontologyLabel));
         }
         if (!version.isBlank()) {
-            node.add(new DefaultMutableTreeNode("Версия: " + version));
+            node.add(new DefaultMutableTreeNode(L.t("Version: ", "Версия: ") + version));
         }
-        node.add(new DefaultMutableTreeNode("Декларации: " + declarations));
-        node.add(new DefaultMutableTreeNode("Логически аксиоми: " + logicalAxioms));
-        node.add(new DefaultMutableTreeNode("Анотации: " + annotations));
-        node.add(new DefaultMutableTreeNode("Класове: " + classes.size()));
-        node.add(new DefaultMutableTreeNode("Обектни свойства: " + objectProperties.size()));
-        node.add(new DefaultMutableTreeNode("Свойства за данни: " + dataProperties.size()));
-        node.add(new DefaultMutableTreeNode("Индивиди: " + individuals.size()));
+        node.add(new DefaultMutableTreeNode(L.t("Declarations: ", "Декларации: ") + declarations));
+        node.add(new DefaultMutableTreeNode(L.t("Logical axioms: ", "Логически аксиоми: ") + logicalAxioms));
+        node.add(new DefaultMutableTreeNode(L.t("Annotations: ", "Анотации: ") + annotations));
+        node.add(new DefaultMutableTreeNode(L.t("Classes: ", "Класове: ") + classes.size()));
+        node.add(new DefaultMutableTreeNode(L.t("Object properties: ", "Обектни свойства: ") + objectProperties.size()));
+        node.add(new DefaultMutableTreeNode(L.t("Data properties: ", "Свойства за данни: ") + dataProperties.size()));
+        node.add(new DefaultMutableTreeNode(L.t("Individuals: ", "Индивиди: ") + individuals.size()));
         return node;
     }
 
     private DefaultMutableTreeNode classHierarchy() {
-        var node = new DefaultMutableTreeNode("Йерархия на класовете (" + classes.size() + ")");
+        var node = new DefaultMutableTreeNode(L.t("Class hierarchy (", "Йерархия на класовете (") + classes.size() + ")");
         Set<String> child = new TreeSet<>();
         for (Entity entity : classes.values()) {
             for (String parent : entity.parents) {
@@ -356,11 +358,11 @@ public final class OwlIndex {
         if (!seen.add(entity.name)) {
             return node;
         }
-        addLines(node, "Суперкласове", entity.parents);
-        addLines(node, "Ограничения", entity.restrictions);
-        addLines(node, "Еквивалентни", entity.equivalents);
-        addLines(node, "Инстанции", entity.instances);
-        addLines(node, "Коментари", entity.comments);
+        addLines(node, L.t("Superclasses", "Суперкласове"), entity.parents);
+        addLines(node, L.t("Restrictions", "Ограничения"), entity.restrictions);
+        addLines(node, L.t("Equivalent", "Еквивалентни"), entity.equivalents);
+        addLines(node, L.t("Instances", "Инстанции"), entity.instances);
+        addLines(node, L.t("Comments", "Коментари"), entity.comments);
         classes.values().stream()
                 .filter(other -> other.parents.contains(entity.name))
                 .sorted(Comparator.comparing(other -> other.name))
@@ -378,29 +380,29 @@ public final class OwlIndex {
 
     private static DefaultMutableTreeNode propertyNode(Entity entity, boolean withLinks) {
         var node = new DefaultMutableTreeNode(new Ref(entity.display(), entity));
-        addLines(node, "Суперсвойства", entity.parents);
-        addLines(node, "Обратни", entity.inverses);
-        addLines(node, "Характеристики", entity.characteristics);
-        addLines(node, "Домейн", entity.domains);
-        addLines(node, "Диапазон", entity.ranges);
+        addLines(node, L.t("Superproperties", "Суперсвойства"), entity.parents);
+        addLines(node, L.t("Inverses", "Обратни"), entity.inverses);
+        addLines(node, L.t("Characteristics", "Характеристики"), entity.characteristics);
+        addLines(node, L.t("Domain", "Домейн"), entity.domains);
+        addLines(node, L.t("Range", "Диапазон"), entity.ranges);
         if (withLinks) {
-            addLines(node, "Връзки", entity.usages);
+            addLines(node, L.t("Links", "Връзки"), entity.usages);
         } else {
-            addLines(node, "Стойности", entity.usages);
+            addLines(node, L.t("Values", "Стойности"), entity.usages);
         }
         return node;
     }
 
     private DefaultMutableTreeNode individualTree() {
-        var node = new DefaultMutableTreeNode("Индивиди (" + individuals.size() + ")");
+        var node = new DefaultMutableTreeNode(L.t("Individuals (", "Индивиди (") + individuals.size() + ")");
         individuals.values().stream()
                 .sorted(Comparator.comparing(entity -> entity.name))
                 .forEach(entity -> {
                     var item = new DefaultMutableTreeNode(new Ref(entity.display(), entity));
-                    addLines(item, "Типове", entity.types);
-                    addLines(item, "Връзки", entity.links);
-                    addLines(item, "Атрибути", entity.attributes);
-                    addLines(item, "Коментари", entity.comments);
+                    addLines(item, L.t("Types", "Типове"), entity.types);
+                    addLines(item, L.t("Links", "Връзки"), entity.links);
+                    addLines(item, L.t("Attributes", "Атрибути"), entity.attributes);
+                    addLines(item, L.t("Comments", "Коментари"), entity.comments);
                     node.add(item);
                 });
         return node;

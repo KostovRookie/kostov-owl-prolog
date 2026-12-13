@@ -7,6 +7,7 @@ import com.intellij.openapi.util.TextRange;
 import com.intellij.openapi.vfs.VirtualFile;
 import com.intellij.psi.PsiElement;
 import com.intellij.psi.PsiFile;
+import kostov.i18n.L;
 import org.jetbrains.annotations.NotNull;
 
 public final class Mas2jAnnotator implements Annotator {
@@ -30,7 +31,8 @@ public final class Mas2jAnnotator implements Annotator {
                 continue;
             }
             holder.newAnnotation(HighlightSeverity.WARNING,
-                            "Няма файл " + agent.name() + ".asl до този .mas2j")
+                            L.t("There is no " + agent.name() + ".asl file next to this .mas2j",
+                                    "Няма файл " + agent.name() + ".asl до този .mas2j"))
                     .range(TextRange.create(start, end))
                     .create();
         }

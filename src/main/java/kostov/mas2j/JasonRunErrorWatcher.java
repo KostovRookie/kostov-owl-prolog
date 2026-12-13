@@ -7,26 +7,29 @@ import com.intellij.execution.process.ProcessEvent;
 import com.intellij.execution.process.ProcessListener;
 import com.intellij.execution.runners.ExecutionEnvironment;
 import com.intellij.execution.process.ProcessHandler;
+import com.intellij.codeInsight.daemon.DaemonCodeAnalyzer;
 import com.intellij.openapi.application.ApplicationManager;
 import com.intellij.openapi.project.Project;
-import com.intellij.openapi.startup.StartupActivity;
+import com.intellij.openapi.startup.ProjectActivity;
 import com.intellij.openapi.vfs.LocalFileSystem;
 import com.intellij.openapi.vfs.VirtualFile;
 import com.intellij.psi.PsiFile;
 import com.intellij.psi.PsiManager;
-import com.intellij.codeInsight.daemon.DaemonCodeAnalyzer;
+import kotlin.Unit;
+import kotlin.coroutines.Continuation;
+import kostov.i18n.L;
 import org.jetbrains.annotations.NotNull;
 
 import java.nio.file.Path;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-public final class JasonRunErrorWatcher implements StartupActivity.DumbAware {
+public final class JasonRunErrorWatcher implements ProjectActivity {
     private static final Pattern ERROR = Pattern.compile(
             "error parsing \"(?:file:)?([^\"]+)\".* at line (\\d+), column (\\d+)");
 
     @Override
-    public void runActivity(@NotNull Project project) {
+    public Object execute(@NotNull Project project, @NotNull Continuation<? super Unit> continuation) {
         project.getMessageBus().connect().subscribe(ExecutionManager.EXECUTION_TOPIC, new ExecutionListener() {
             @Override
             public void processStarted(@NotNull String executorId,
@@ -53,6 +56,7 @@ public final class JasonRunErrorWatcher implements StartupActivity.DumbAware {
                 });
             }
         });
+        return Unit.INSTANCE;
     }
 
     private static void note(Project project, String folder, String line) {
@@ -69,8 +73,9 @@ public final class JasonRunErrorWatcher implements StartupActivity.DumbAware {
         }
         String path = file.toAbsolutePath().normalize().toString();
         String message = line.contains("<-")
-                ? "Jason спря тук. Преди <- трябва да има условие, или махни празното двоеточие."
-                : "Jason спря на ред " + row + ".";
+                ? L.t("Jason stopped here. A condition is required before <-, or remove the empty colon.",
+                "Jason спря тук. Преди <- трябва да има условие, или махни празното двоеточие.")
+                : L.t("Jason stopped at line " + row + ".", "Jason спря на ред " + row + ".");
         JasonRunMarks.get(project).add(path, new JasonRunMarks.Mark(row, column, message));
         ApplicationManager.getApplication().invokeLater(() -> refresh(project, path));
     }
@@ -85,7 +90,7 @@ public final class JasonRunErrorWatcher implements StartupActivity.DumbAware {
         }
         PsiFile psi = PsiManager.getInstance(project).findFile(file);
         if (psi != null) {
-            DaemonCodeAnalyzer.getInstance(project).restart(psi);
+            DaemonCodeAnalyzer.getInstance(project).restart(psi, "Jason run");
         }
     }
 

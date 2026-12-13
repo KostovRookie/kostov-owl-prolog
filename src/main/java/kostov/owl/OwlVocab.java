@@ -1,5 +1,6 @@
 package kostov.owl;
 
+import kostov.i18n.L;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.HashMap;
@@ -143,7 +144,129 @@ public final class OwlVocab {
         if (!entry.onlyWithPrefix && prefix.isBlank() && !construct && !isSchemaPrefix(prefix)) {
             return null;
         }
-        return "<b>" + escape(entry.title) + "</b><br>" + escape(entry.body);
+        String english = explain(local);
+        String body = english.isEmpty() ? entry.body : L.t(english, entry.body);
+        return "<b>" + escape(entry.title) + "</b><br>" + escape(body);
+    }
+
+    private static String explain(String key) {
+        return switch (key) {
+            case "Class" -> "Class. Describes a group of individuals. Pizza, topping, and category are classes. Subclasses are linked with rdfs:subClassOf or SubClassOf.";
+            case "Ontology" -> "The header of the file: the ontology address, its version, and which other ontologies are imported.";
+            case "ObjectProperty" -> "Object property. Links an individual to another individual. hasTopping points from a pizza to a topping.";
+            case "DatatypeProperty" -> "Data property. Gives an individual a number or text, for example hasPrice.";
+            case "AnnotationProperty" -> "Annotation. It does not affect reasoning. Labels and comments that a person reads are annotations.";
+            case "NamedIndividual" -> "Named individual. A concrete object, for example one Margherita pizza on the menu.";
+            case "Restriction" -> "A restriction on a property. It says how many values the property has, and of what kind, for this class.";
+            case "onProperty" -> "Which property is restricted. It sits inside Restriction and points at, for example, hasTopping.";
+            case "someValuesFrom" -> "At least one. The class has at least one value of the given kind. hasTopping some MozzarellaTopping means the pizza has mozzarella.";
+            case "allValuesFrom" -> "Only these. If the property has values, every one of them is of the given kind.";
+            case "hasValue" -> "The property points at exactly this individual or this value.";
+            case "minCardinality" -> "The property has at least this many distinct values.";
+            case "maxCardinality" -> "The property has at most this many distinct values.";
+            case "cardinality" -> "The property has exactly this many values.";
+            case "qualifiedCardinality" -> "The count applies only to values of a given class (onClass) or datatype (onDataRange).";
+            case "onClass" -> "Which class the cardinality restriction counts.";
+            case "onDataRange" -> "Which datatype the cardinality restriction counts.";
+            case "intersectionOf" -> "Intersection. An individual must satisfy every listed condition.";
+            case "unionOf" -> "Union. It is enough to satisfy one of the conditions.";
+            case "complementOf" -> "Complement. Everything that is not in the named class.";
+            case "oneOf" -> "The class contains exactly these listed individuals and no others.";
+            case "equivalentClass" -> "The two classes have the same individuals. A pizza is often described here by its toppings.";
+            case "disjointWith" -> "The classes share no individuals. Something cannot be both at once.";
+            case "disjointUnionOf" -> "The class is split into these parts, and the parts do not overlap.";
+            case "inverseOf" -> "The inverse property. If hasTopping points from a pizza to a topping, the inverse points from the topping back to the pizza.";
+            case "equivalentProperty" -> "The two properties always relate the same pairs.";
+            case "propertyDisjointWith" -> "The two properties cannot relate the same pair.";
+            case "FunctionalProperty" -> "Functional property. An individual has at most one value. A price is like that.";
+            case "InverseFunctionalProperty" -> "Inverse functional. One value points to at most one individual.";
+            case "TransitiveProperty" -> "Transitive. If A is related to B and B to C, then A is related to C.";
+            case "SymmetricProperty" -> "Symmetric. If A is related to B, then B is related to A.";
+            case "AsymmetricProperty" -> "Asymmetric. If A is related to B, then B is not related to A.";
+            case "ReflexiveProperty" -> "Reflexive. Every individual is related to itself.";
+            case "IrreflexiveProperty" -> "Irreflexive. No individual is related to itself.";
+            case "Thing" -> "The most general class. Every individual is owl:Thing.";
+            case "Nothing" -> "The empty class. It has no individuals.";
+            case "sameAs" -> "The two names are the same individual.";
+            case "differentFrom" -> "The two names are different individuals.";
+            case "AllDifferent" -> "All the listed individuals are different from each other.";
+            case "distinctMembers" -> "The list of individuals inside AllDifferent.";
+            case "imports" -> "This ontology also uses another one. The address is the imported ontology.";
+            case "versionIRI" -> "The address of exactly this version of the ontology.";
+            case "versionInfo" -> "A version note written for a person.";
+            case "deprecated" -> "Deprecated. Prefer not to use it in new descriptions.";
+            case "hasKey" -> "Key. Individuals in the class are distinguished by these properties.";
+            case "propertyChainAxiom" -> "A property chain. Two steps along the chain produce this property.";
+            case "Axiom" -> "An axiom with an annotation, often where a price or a label came from.";
+            case "annotatedSource" -> "Which individual or class the annotated axiom describes.";
+            case "annotatedProperty" -> "Which property the annotated axiom describes.";
+            case "annotatedTarget" -> "The value in the annotated axiom.";
+            case "label" -> "A name for a person, often with xml:lang. Reasoning uses the short name; the screen can show the label.";
+            case "comment" -> "A comment about what the class or property means. It does not change reasoning.";
+            case "subClassOf" -> "Subclass. Every individual of this class is also of the parent class. Margherita is a named pizza.";
+            case "subPropertyOf" -> "Subproperty. Every pair of this property is also a pair of the more general one.";
+            case "domain" -> "Domain. The subject of the property belongs to this class. For hasPrice the subject is food.";
+            case "range" -> "Range. The value of the property belongs to this class or datatype. For hasTopping the value is a topping.";
+            case "Datatype" -> "A datatype such as a string or a number, not a class of individuals.";
+            case "seeAlso" -> "A link to a related description.";
+            case "isDefinedBy" -> "Where the term is defined.";
+            case "Resource" -> "Anything that has an address in RDF.";
+            case "type" -> "Which class the individual belongs to. In Turtle the same fact is written with a.";
+            case "about" -> "The address of the class, property, or individual being described.";
+            case "resource" -> "The address of the thing the property points to.";
+            case "datatype" -> "The type of a literal, for example xsd:decimal for a price.";
+            case "ID" -> "A short name in the current file. The address is built from it.";
+            case "Description" -> "A description of a resource, without saying in advance whether it is a class or an individual.";
+            case "RDF" -> "The root of an RDF/XML file.";
+            case "first" -> "The first element of an RDF list.";
+            case "rest" -> "The remainder of an RDF list.";
+            case "nil" -> "The empty list. The end of rdf:rest.";
+            case "parseType" -> "How to read the nested content. Collection builds a list.";
+            case "nodeID" -> "An internal name of a blank node, with no global address.";
+            case "lang" -> "The language of the text. bg is a Bulgarian label.";
+            case "string" -> "A string.";
+            case "decimal" -> "A decimal number. Prices in the pizzeria use this type.";
+            case "integer" -> "An integer.";
+            case "int" -> "An integer in the usual int range.";
+            case "boolean" -> "Yes or no: true or false.";
+            case "float" -> "A floating-point number.";
+            case "double" -> "A double-precision floating-point number.";
+            case "date" -> "A date without a time.";
+            case "dateTime" -> "A date and a time.";
+            case "nonNegativeInteger" -> "An integer that is zero or greater.";
+            case "anyURI" -> "An address.";
+            case "Declaration" -> "In OWL/XML, declares a name: a class, a property, or an individual.";
+            case "SubClassOf" -> "In OWL/XML: this class is a subclass of another class or of a restriction.";
+            case "EquivalentClasses" -> "In OWL/XML the classes mean the same thing.";
+            case "DisjointClasses" -> "In OWL/XML the classes share no individuals.";
+            case "ObjectSomeValuesFrom" -> "In OWL/XML the same as some: at least one value of the object property.";
+            case "ObjectAllValuesFrom" -> "In OWL/XML the same as all: every value is from this class.";
+            case "ObjectHasValue" -> "In OWL/XML the property points at exactly this individual.";
+            case "ObjectIntersectionOf" -> "In OWL/XML, an intersection of classes.";
+            case "ObjectUnionOf" -> "In OWL/XML, a union of classes.";
+            case "ObjectComplementOf" -> "In OWL/XML, the complement of a class.";
+            case "ObjectOneOf" -> "In OWL/XML, a class of enumerated individuals.";
+            case "DataSomeValuesFrom" -> "At least one value of a given datatype.";
+            case "DataAllValuesFrom" -> "Every data value is of this type.";
+            case "ClassAssertion" -> "The individual belongs to this class.";
+            case "ObjectPropertyAssertion" -> "A statement that two individuals are linked by an object property.";
+            case "DataPropertyAssertion" -> "A statement about a value, for example a price.";
+            case "AnnotationAssertion" -> "A label or a comment on a name.";
+            case "ObjectPropertyDomain" -> "The domain of an object property.";
+            case "ObjectPropertyRange" -> "The range of an object property.";
+            case "DataPropertyDomain" -> "The domain of a data property.";
+            case "DataPropertyRange" -> "The range of a data property, usually an xsd type.";
+            case "SubObjectPropertyOf" -> "This object property is more specific than another.";
+            case "InverseObjectProperties" -> "The two properties are inverses of each other.";
+            case "FunctionalObjectProperty" -> "The object property has at most one value.";
+            case "TransitiveObjectProperty" -> "The object property is transitive.";
+            case "IRI" -> "The full address of the name.";
+            case "AbbreviatedIRI" -> "A short name with a prefix, for example pizzas:Margherita.";
+            case "Literal" -> "A concrete value: text or a number.";
+            case "Prefix" -> "An abbreviation for the start of addresses in OWL/XML.";
+            case "Annotation" -> "A note on an axiom or a name.";
+            default -> "";
+        };
     }
 
     public static java.util.Set<String> names() {

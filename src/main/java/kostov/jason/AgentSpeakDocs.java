@@ -1,6 +1,7 @@
 package kostov.jason;
 
 import com.intellij.psi.PsiFile;
+import kostov.i18n.L;
 import kostov.jcm.JcmLanguage;
 import kostov.mas2j.Mas2jLanguage;
 import kostov.mas2j.Mas2jTokenTypes;
@@ -230,7 +231,7 @@ public final class AgentSpeakDocs {
 
     public static List<Tip> actions() {
         List<Tip> tips = new ArrayList<>();
-        ACTIONS.forEach((name, entry) -> tips.add(new Tip(name, entry.body)));
+        ACTIONS.forEach((name, entry) -> tips.add(new Tip(name, body(name, entry))));
         return tips;
     }
 
@@ -257,22 +258,24 @@ public final class AgentSpeakDocs {
             return null;
         }
         if (token.startsWith(".")) {
-            Entry action = ACTIONS.get(token.toLowerCase(Locale.ROOT));
+            String name = token.toLowerCase(Locale.ROOT);
+            Entry action = ACTIONS.get(name);
             if (action != null) {
-                return page(token, "вътрешно действие", action.signature, action.body, null);
+                return page(token, L.t("internal action", "вътрешно действие"), sig(name, action), body(name, action), null);
             }
-            return page(token, "вътрешно действие", token + "(...)",
-                    "Име на вътрешно действие. Няма го в стандартната библиотека на Jason. Дефинира се в Java и се вика с точка отпред.",
+            return page(token, L.t("internal action", "вътрешно действие"), token + "(...)",
+                    L.t("Name of an internal action. It is not in the Jason standard library. It is defined in Java and called with a leading dot.",
+                            "Име на вътрешно действие. Няма го в стандартната библиотека на Jason. Дефинира се в Java и се вика с точка отпред."),
                     null);
         }
         Entry keyword = KEYWORDS.get(token);
         if (keyword != null) {
-            return page(token, "ключова дума", keyword.signature, keyword.body, null);
+            return page(token, L.t("keyword", "ключова дума"), sig(token, keyword), body(token, keyword), null);
         }
         String glued = glue(text, offset);
         Entry operator = operator(glued);
         if (operator != null) {
-            return page(glued, "оператор", operator.signature, operator.body, null);
+            return page(glued, L.t("operator", "оператор"), operator.signature, operator.body, null);
         }
         if (isVariable(token)) {
             return variable(text, offset, token);
@@ -289,29 +292,33 @@ public final class AgentSpeakDocs {
             return null;
         }
         if ("#".equals(token)) {
-            return page("#", "брой агенти", "име #брой",
-                    "Колко копия от агента да тръгнат. client #5 пуска пет клиента.", null);
+            return page("#", L.t("agent count", "брой агенти"), L.t("name #count", "име #брой"),
+                    L.t("How many copies of the agent to start. client #5 starts five clients.",
+                            "Колко копия от агента да тръгнат. client #5 пуска пет клиента."), null);
         }
         Entry entry = PROJECT.get(token);
         if (entry == null && Mas2jTokenTypes.KEYWORDS.contains(token)) {
-            return page(token, "част от проекта", token,
-                    "Ключова дума във файла на JaCaMo проекта.", null);
+            return page(token, L.t("project section", "част от проекта"), token,
+                    L.t("A keyword in the JaCaMo project file.",
+                            "Ключова дума във файла на JaCaMo проекта."), null);
         }
         if (entry == null) {
             if (token.matches("[A-Za-z_]\\w*")) {
-                return page(token, "име", token,
-                        "Име в JaCaMo проекта. Под agents: това е агент и файлът му е " + token + ".asl. След environment: това е Java клас на средата.",
+                return page(token, L.t("name", "име"), token,
+                        L.t("A name in the JaCaMo project. Under agents: this is an agent and its file is " + token + ".asl. After environment: this is the Java class of the environment.",
+                                "Име в JaCaMo проекта. Под agents: това е агент и файлът му е " + token + ".asl. След environment: това е Java клас на средата."),
                         null);
             }
             return null;
         }
-        return page(token, "част от проекта", entry.signature, entry.body, null);
+        return page(token, L.t("project section", "част от проекта"), sig(token, entry), body(token, entry), null);
     }
 
     private static @Nullable String variable(String text, int offset, String name) {
         if ("_".equals(name)) {
-            return page("_", "анонимна променлива", "_",
-                    "Пасва на каквото и да е и стойността се изхвърля. В [Topping|_] подчертата е опашката на списъка, която не ни трябва.",
+            return page("_", L.t("anonymous variable", "анонимна променлива"), "_",
+                    L.t("Matches anything and the value is discarded. In [Topping|_] the underscore is the tail of the list, which is not needed.",
+                            "Пасва на каквото и да е и стойността се изхвърля. В [Topping|_] подчертата е опашката на списъка, която не ни трябва."),
                     null);
         }
         int[] range = clause(text, offset);
@@ -321,15 +328,17 @@ public final class AgentSpeakDocs {
         while (matcher.find()) {
             times++;
         }
-        String body = "Променлива в Jason. Започва с главна буква или с _. Стойността идва от унификация: глава на план, контекст или вътрешно действие. В тази клауза се среща " + times + " пъти.";
+        String body = L.t(
+                "A Jason variable. It starts with a capital letter or with _. Its value comes from unification: a plan head, a context, or an internal action. In this clause it occurs " + times + " times.",
+                "Променлива в Jason. Започва с главна буква или с _. Стойността идва от унификация: глава на план, контекст или вътрешно действие. В тази клауза се среща " + times + " пъти.");
         String shown = clause.length() > 400 ? clause.substring(0, 400) + "…" : clause;
-        return page(name, "променлива", name, body, shown);
+        return page(name, L.t("variable", "променлива"), name, body, shown);
     }
 
     private static String atom(String text, String name) {
         Entry performative = performative(name);
         if (performative != null) {
-            return page(name, "перформатив", performative.signature, performative.body, null);
+            return page(name, L.t("performative", "перформатив"), performative.signature, performative.body, null);
         }
         List<String> plans = new ArrayList<>();
         Matcher matcher = Pattern.compile("(?m)^\\s*([+\\-][!?])?" + Pattern.quote(name) + "\\b.*$").matcher(text);
@@ -337,52 +346,54 @@ public final class AgentSpeakDocs {
             plans.add(matcher.group().strip());
         }
         String body = plans.isEmpty()
-                ? "Атом. Може да е име на вярване, цел, външно действие или аргумент. Няма план с това име в текущия файл."
-                : "Име на вярване, цел или план. В този файл има такива редове.";
+                ? L.t("An atom. It may be the name of a belief, a goal, an external action, or an argument. This file has no plan with that name.",
+                "Атом. Може да е име на вярване, цел, външно действие или аргумент. Няма план с това име в текущия файл.")
+                : L.t("The name of a belief, a goal, or a plan. This file has lines like these.",
+                "Име на вярване, цел или план. В този файл има такива редове.");
         String extra = plans.isEmpty() ? null : String.join("\n", plans);
-        return page(name, "атом", name, body, extra);
+        return page(name, L.t("atom", "атом"), name, body, extra);
     }
 
     private static @Nullable Entry performative(String name) {
         return switch (name) {
-            case "tell" -> new Entry("tell", "Получателят добавя съдържанието като вярване.");
-            case "untell" -> new Entry("untell", "Получателят маха това вярване.");
-            case "achieve" -> new Entry("achieve", "Получателят получава цел за постигане, все едно се е появило +!цел.");
-            case "unachieve" -> new Entry("unachieve", "Получателят се отказва от целта.");
-            case "askOne" -> new Entry("askOne", "Пита за едно вярване, което пасва. Отговорът се чака.");
-            case "askAll" -> new Entry("askAll", "Пита за всички вярвания, които пасват.");
-            case "tellHow" -> new Entry("tellHow", "Праща план на другия агент.");
-            case "untellHow" -> new Entry("untellHow", "Кара другия агент да махне план.");
-            case "askHow" -> new Entry("askHow", "Пита какви планове има другият за дадено събитие.");
+            case "tell" -> new Entry("tell", L.t("The receiver adds the content as a belief.", "Получателят добавя съдържанието като вярване."));
+            case "untell" -> new Entry("untell", L.t("The receiver removes that belief.", "Получателят маха това вярване."));
+            case "achieve" -> new Entry("achieve", L.t("The receiver gets a goal to achieve, as if +!goal had appeared.", "Получателят получава цел за постигане, все едно се е появило +!цел."));
+            case "unachieve" -> new Entry("unachieve", L.t("The receiver drops the goal.", "Получателят се отказва от целта."));
+            case "askOne" -> new Entry("askOne", L.t("Asks for one matching belief. The answer is waited for.", "Пита за едно вярване, което пасва. Отговорът се чака."));
+            case "askAll" -> new Entry("askAll", L.t("Asks for every belief that matches.", "Пита за всички вярвания, които пасват."));
+            case "tellHow" -> new Entry("tellHow", L.t("Sends a plan to the other agent.", "Праща план на другия агент."));
+            case "untellHow" -> new Entry("untellHow", L.t("Tells the other agent to remove a plan.", "Кара другия агент да махне план."));
+            case "askHow" -> new Entry("askHow", L.t("Asks which plans the other agent has for an event.", "Пита какви планове има другият за дадено събитие."));
             default -> null;
         };
     }
 
     private static @Nullable Entry operator(String glued) {
         return switch (glued) {
-            case "+!" -> new Entry("+!цел", "Добавяне на цел за постигане. Планът +!старт се избира, когато агентът поиска да постигне старт.");
-            case "-!" -> new Entry("-!цел", "Целта за постигане се е провалила. Тук се пише план, който оправя грешката.");
-            case "+?" -> new Entry("+?цел", "Цел за проверка. Планът отговаря как да се установи вярване, ако го няма готово.");
-            case "-?" -> new Entry("-?цел", "Проверката се е провалила.");
-            case "<-" -> new Entry("контекст <- тяло", "Започва тялото на плана. Стъпките след стрелката се изпълняват, ако контекстът е истина.");
-            case ":-" -> new Entry("глава :- тяло", "Правило, както в Prolog. Главата е истина, ако тялото е истина.");
-            case "+" -> new Entry("+вярване", "Добавяне на вярване. Планът +харесва(X) тръгва, когато такова вярване се появи.");
-            case "-" -> new Entry("-вярване", "Махане на вярване. Планът тръгва, когато вярването изчезне.");
-            case "!" -> new Entry("!цел", "Цел за постигане. В тялото !поръчай кара агента да изпълни подцел.");
-            case "?" -> new Entry("?цел", "Цел за проверка. ?цена(X) пита дали вярването може да се установи.");
-            case "&" -> new Entry("A & B", "И двете условия трябва да са истина.");
-            case "|" -> new Entry("A | B", "Стига едното условие да е истина.");
-            case ";" -> new Entry("стъпка;", "Край на една стъпка в тялото. Следващата тръгва, ако тази е успяла.");
-            case "." -> new Entry("план.", "Точката затваря плана, правилото или факта.");
-            case "=" -> new Entry("X = терм", "Унификация. Променливата поема стойността или двете страни трябва да паснат.");
-            case "==" -> new Entry("A == B", "Структурно равенство, без да дава стойност на свободна променлива.");
-            case "\\==" -> new Entry("A \\== B", "Двете страни не са структурно равни.");
-            case "=<" -> new Entry("A =< B", "По-малко или равно. В Jason се пише =<, а не <=.");
-            case ">=" -> new Entry("A >= B", "По-голямо или равно.");
-            case "<" -> new Entry("A < B", "По-малко.");
-            case ">" -> new Entry("A > B", "По-голямо.");
-            case "~" -> new Entry("~литерал", "Силно отрицание. Агентът вярва, че литералът е неверен.");
-            case ":" -> new Entry("събитие : контекст", "Отделя събитието на плана от контекста, в който планът е приложим.");
+            case "+!" -> new Entry(L.t("+!goal", "+!цел"), L.t("Adds an achievement goal. The plan +!start is chosen when the agent wants to achieve start.", "Добавяне на цел за постигане. Планът +!старт се избира, когато агентът поиска да постигне старт."));
+            case "-!" -> new Entry(L.t("-!goal", "-!цел"), L.t("An achievement goal has failed. A plan here repairs the failure.", "Целта за постигане се е провалила. Тук се пише план, който оправя грешката."));
+            case "+?" -> new Entry(L.t("+?goal", "+?цел"), L.t("A test goal. The plan says how to establish a belief when it is not already known.", "Цел за проверка. Планът отговаря как да се установи вярване, ако го няма готово."));
+            case "-?" -> new Entry(L.t("-?goal", "-?цел"), L.t("The test has failed.", "Проверката се е провалила."));
+            case "<-" -> new Entry(L.t("context <- body", "контекст <- тяло"), L.t("Starts the plan body. The steps after the arrow run when the context is true.", "Започва тялото на плана. Стъпките след стрелката се изпълняват, ако контекстът е истина."));
+            case ":-" -> new Entry(L.t("head :- body", "глава :- тяло"), L.t("A rule, as in Prolog. The head is true when the body is true.", "Правило, както в Prolog. Главата е истина, ако тялото е истина."));
+            case "+" -> new Entry(L.t("+belief", "+вярване"), L.t("A belief was added. The plan +likes(X) runs when such a belief appears.", "Добавяне на вярване. Планът +харесва(X) тръгва, когато такова вярване се появи."));
+            case "-" -> new Entry(L.t("-belief", "-вярване"), L.t("A belief was removed. The plan runs when the belief disappears.", "Махане на вярване. Планът тръгва, когато вярването изчезне."));
+            case "!" -> new Entry(L.t("!goal", "!цел"), L.t("An achievement goal. In a body, !order makes the agent run a subgoal.", "Цел за постигане. В тялото !поръчай кара агента да изпълни подцел."));
+            case "?" -> new Entry(L.t("?goal", "?цел"), L.t("A test goal. ?price(X) asks whether the belief can be established.", "Цел за проверка. ?цена(X) пита дали вярването може да се установи."));
+            case "&" -> new Entry("A & B", L.t("Both conditions must be true.", "И двете условия трябва да са истина."));
+            case "|" -> new Entry("A | B", L.t("One of the conditions is enough.", "Стига едното условие да е истина."));
+            case ";" -> new Entry(L.t("step;", "стъпка;"), L.t("Ends one step in the body. The next step runs if this one succeeded.", "Край на една стъпка в тялото. Следващата тръгва, ако тази е успяла."));
+            case "." -> new Entry(L.t("plan.", "план."), L.t("The period closes a plan, a rule, or a fact.", "Точката затваря плана, правилото или факта."));
+            case "=" -> new Entry(L.t("X = term", "X = терм"), L.t("Unification. The variable takes the value, or the two sides must match.", "Унификация. Променливата поема стойността или двете страни трябва да паснат."));
+            case "==" -> new Entry("A == B", L.t("Structural equality. It does not bind a free variable.", "Структурно равенство, без да дава стойност на свободна променлива."));
+            case "\\==" -> new Entry("A \\== B", L.t("The two sides are not structurally equal.", "Двете страни не са структурно равни."));
+            case "=<" -> new Entry("A =< B", L.t("Less than or equal. Jason writes =<, not <=.", "По-малко или равно. В Jason се пише =<, а не <=."));
+            case ">=" -> new Entry("A >= B", L.t("Greater than or equal.", "По-голямо или равно."));
+            case "<" -> new Entry("A < B", L.t("Less than.", "По-малко."));
+            case ">" -> new Entry("A > B", L.t("Greater than.", "По-голямо."));
+            case "~" -> new Entry(L.t("~literal", "~литерал"), L.t("Strong negation. The agent believes the literal is false.", "Силно отрицание. Агентът вярва, че литералът е неверен."));
+            case ":" -> new Entry(L.t("event : context", "събитие : контекст"), L.t("Separates the plan event from the context in which the plan applies.", "Отделя събитието на плана от контекста, в който планът е приложим."));
             default -> null;
         };
     }
@@ -492,6 +503,235 @@ public final class AgentSpeakDocs {
             html.append("<br><pre>").append(escape(extra)).append("</pre>");
         }
         return html.append("</body></html>").toString();
+    }
+
+    private static String sig(String name, Entry entry) {
+        String english = englishSignature(name);
+        return english == null ? entry.signature : L.t(english, entry.signature);
+    }
+
+    private static String body(String name, Entry entry) {
+        String english = englishBody(name);
+        return english == null ? entry.body : L.t(english, entry.body);
+    }
+
+    private static String englishSignature(String name) {
+        return switch (name) {
+            case ".print", ".println" -> name + "(Argument, ...)";
+            case ".printf" -> ".printf(Format, Arguments)";
+            case ".send" -> ".send(Receiver, Performative, Content)";
+            case ".broadcast" -> ".broadcast(Performative, Content)";
+            case ".my_name" -> ".my_name(Name)";
+            case ".all_names" -> ".all_names(List)";
+            case ".shuffle" -> ".shuffle(List, Shuffled)";
+            case ".member" -> ".member(Element, List)";
+            case ".length" -> ".length(List, Count)";
+            case ".nth" -> ".nth(Index, List, Element)";
+            case ".concat" -> ".concat(First, Second, Result)";
+            case ".reverse" -> ".reverse(List, Reversed)";
+            case ".sort" -> ".sort(List, Sorted)";
+            case ".delete" -> ".delete(Element, List, Rest)";
+            case ".prefix" -> ".prefix(Start, WholeList)";
+            case ".suffix" -> ".suffix(End, WholeList)";
+            case ".sublist" -> ".sublist(Part, List)";
+            case ".substring" -> ".substring(Part, String)";
+            case ".lower_case" -> ".lower_case(Text, Lowercase)";
+            case ".upper_case" -> ".upper_case(Text, Uppercase)";
+            case ".empty" -> ".empty(List)";
+            case ".union" -> ".union(A, B, Union)";
+            case ".intersection" -> ".intersection(A, B, Intersection)";
+            case ".difference" -> ".difference(A, B, Difference)";
+            case ".min" -> ".min(List, Smallest)";
+            case ".max" -> ".max(List, Largest)";
+            case ".random" -> ".random(Value)";
+            case ".date" -> ".date(Year, Month, Day)";
+            case ".time" -> ".time(Hour, Minute, Second)";
+            case ".wait" -> ".wait(Milliseconds)";
+            case ".at" -> ".at(When, Event)";
+            case ".abolish" -> ".abolish(Belief)";
+            case ".desire", ".intend", ".drop_desire", ".drop_intention", ".succeed_goal", ".fail_goal" -> name + "(Goal)";
+            case ".drop_event" -> ".drop_event(Event)";
+            case ".current_intention", ".suspend", ".resume" -> name + "(Intention)";
+            case ".findall", ".setof" -> name + "(Template, Condition, List)";
+            case ".count" -> ".count(Condition, Count)";
+            case ".eval" -> ".eval(Expression, Result)";
+            case ".add_plan" -> ".add_plan(Plan)";
+            case ".remove_plan" -> ".remove_plan(Label)";
+            case ".relevant_plans" -> ".relevant_plans(Event, List)";
+            case ".list_plans" -> ".list_plans(List)";
+            case ".term2string" -> ".term2string(Term, String)";
+            case ".create_agent" -> ".create_agent(Name, File)";
+            case ".kill_agent" -> ".kill_agent(Name)";
+            case ".save_agent" -> ".save_agent(File)";
+            case ".include" -> ".include(File)";
+            case ".df_register", ".df_deregister" -> name + "(Service)";
+            case ".df_search" -> ".df_search(Service, Agents)";
+            case ".version" -> ".version(Text)";
+            case ".head" -> ".head(List, First)";
+            case "not" -> "not Condition";
+            case "div" -> "A div B";
+            case "mod" -> "A mod B";
+            case "include" -> "{ include(\"file.asl\") }";
+            case "source" -> "[source(agent)]";
+            case "MAS" -> "MAS name { ... }";
+            case "agents" -> "agents: name; other #count;";
+            case "environment" -> "environment: Class";
+            case "infrastructure" -> "infrastructure: Centralised";
+            case "Centralised" -> "infrastructure: Centralised";
+            case "executionControl" -> "executionControl: Class";
+            case "classpath" -> "classpath: \"path\"";
+            case "aslSourcePath" -> "aslSourcePath: \"path\"";
+            case "agentClass" -> "name agentClass Class";
+            case "agentArchClass" -> "name agentArchClass Class";
+            case "beliefBaseClass" -> "name beliefBaseClass Class";
+            case "goals" -> "goals: start";
+            case "beliefs" -> "beliefs: fact";
+            case "at" -> "name at \"host\"";
+            case "verbose" -> "verbose: 2";
+            case "mas" -> "mas name { ... }";
+            case "agent" -> "agent name { ... }";
+            case "workspace" -> "workspace name { ... }";
+            case "artifact" -> "artifact name: Class";
+            case "organisation" -> "organisation name";
+            case "group" -> "group name";
+            case "scheme" -> "scheme name";
+            case "roles" -> "roles: cook, client";
+            case "join" -> "join group";
+            case "focus" -> "focus: artifact";
+            case "asl-path" -> "asl-path: path";
+            case "class-path" -> "class-path: path";
+            case "ag-class", "ag-arch", "ag-bb-class" -> name + ": Class";
+            default -> null;
+        };
+    }
+
+    private static String englishBody(String name) {
+        return switch (name) {
+            case ".print" -> "Prints to the console. Several arguments are written one after another. Example: .print(\"I want a pizza with \", Topping).";
+            case ".println" -> "Like .print, then moves to the next line.";
+            case ".printf" -> "Prints from a format string. Placeholders in the string are filled by the following arguments.";
+            case ".send" -> "Sends a message to another agent. The performative says what the receiver should do: tell adds a belief, untell removes it, achieve starts a goal, unachieve stops it, askOne asks for one answer, askAll asks for all of them, tellHow sends a plan, untellHow removes a plan. Example: .send(pizzeria, achieve, offers(Topping)).";
+            case ".broadcast" -> "Sends the same message to every known agent. The performative is the same as in .send.";
+            case ".my_name" -> "Binds the current agent's name to the variable.";
+            case ".all_names" -> "A list of the names of the agents this agent can see.";
+            case ".shuffle" -> "The first argument is a list. The second is unified with a shuffled copy. Example: .shuffle(L, [Topping|_]) takes one random topping.";
+            case ".member" -> "True when the element is in the list. If the element is a free variable, it returns the elements one by one.";
+            case ".length" -> "The number of elements in the list.";
+            case ".nth" -> "The element at a position. The index starts at 0.";
+            case ".concat" -> "Joins two lists or two strings into the third argument.";
+            case ".reverse" -> "Reverses the order of the elements.";
+            case ".sort" -> "Sorts the list.";
+            case ".delete" -> "Removes the element from the list.";
+            case ".prefix" -> "The first list is the start of the second.";
+            case ".suffix" -> "The first list is the end of the second.";
+            case ".sublist" -> "The part occurs as a contiguous slice of the list.";
+            case ".substring" -> "The part occurs in the string.";
+            case ".lower_case" -> "Makes the letters lowercase.";
+            case ".upper_case" -> "Makes the letters uppercase.";
+            case ".empty" -> "True when the list is empty.";
+            case ".union" -> "The elements that are in A or in B.";
+            case ".intersection" -> "The elements that are in both lists.";
+            case ".difference" -> "The elements of A that are not in B.";
+            case ".min" -> "The smallest value in the list.";
+            case ".max" -> "The largest value in the list.";
+            case ".random" -> "Binds a random number. .random(X) gives a fraction between 0 and 1. .random(N, X) and .random(From, To, X) limit the range. The result must be a variable.";
+            case ".date" -> "The current date. Free arguments are filled in; given arguments are checked.";
+            case ".time" -> "The current time.";
+            case ".wait" -> "Pauses the plan for the given milliseconds, or until the event appears when the argument is a goal such as \"+!check\".";
+            case ".at" -> "Schedules an event. Example: .at(\"now + 2 s\", \"+!check\").";
+            case ".abolish" -> "Removes beliefs that match the pattern.";
+            case ".desire" -> "True if the goal is still a desire: the agent is pursuing it or waiting for it.";
+            case ".intend" -> "True if the agent is already running a plan for this goal.";
+            case ".drop_desire" -> "Drops the desire and stops the intentions for it.";
+            case ".drop_intention" -> "Stops the current intention for this goal.";
+            case ".drop_all_desires" -> "Removes every desire.";
+            case ".drop_all_intentions" -> "Stops every intention.";
+            case ".drop_all_events" -> "Clears the event queue.";
+            case ".drop_event" -> "Removes one waiting event.";
+            case ".succeed_goal" -> "Finishes the goal as successful and stops the plan that was pursuing it.";
+            case ".fail_goal" -> "Fails the goal. If there is a plan for -!goal, that plan handles the failure.";
+            case ".fail" -> "Fails the current step of the plan.";
+            case ".current_intention" -> "Returns the intention that is running now.";
+            case ".suspend" -> "Pauses an intention.";
+            case ".resume" -> "Resumes a paused intention.";
+            case ".findall" -> "Collects into a list every template for which the condition is true.";
+            case ".setof" -> "Like .findall, without duplicates and sorted.";
+            case ".count" -> "How many solutions the condition has.";
+            case ".eval" -> "Evaluates an arithmetic or logical expression and unifies the result.";
+            case ".add_plan" -> "Adds a plan to the agent's library while it is running.";
+            case ".remove_plan" -> "Removes a plan by its label.";
+            case ".relevant_plans" -> "The plans whose head matches the event.";
+            case ".list_plans" -> "Every plan of the agent.";
+            case ".term2string" -> "Turns a term into a string, or a string back into a term.";
+            case ".atom" -> "True if the term is an atom: a word that starts with a lowercase letter.";
+            case ".number" -> "True if the term is a number.";
+            case ".string" -> "True if the term is a quoted string.";
+            case ".list" -> "True if the term is a list.";
+            case ".structure" -> "True if the term is a structure with arguments, for example offers(X).";
+            case ".literal" -> "True if the term is a literal.";
+            case ".ground" -> "True if the term has no free variables.";
+            case ".create_agent" -> "Creates a new agent from an .asl file.";
+            case ".kill_agent" -> "Stops an agent.";
+            case ".save_agent" -> "Writes the current beliefs and plans to a file.";
+            case ".stopMAS" -> "Stops the whole multi-agent system.";
+            case ".perceive" -> "Asks the environment for a new perception.";
+            case ".include" -> "Loads another .asl file into this agent.";
+            case ".df_register" -> "Registers the agent in the directory as offering a service.";
+            case ".df_search" -> "Finds which agent offers the service.";
+            case ".df_deregister" -> "Removes the service from the directory.";
+            case ".version" -> "The Jason version.";
+            case ".head" -> "The first element of the list.";
+            case "true" -> "An empty condition that always succeeds. An empty plan context is written : true.";
+            case "false" -> "A condition that always fails.";
+            case "not" -> "True when the condition cannot be inferred from the beliefs. In a context it stands after the colon.";
+            case "div" -> "Integer division.";
+            case "mod" -> "The remainder of a division.";
+            case "include" -> "Inserts another file of agent code.";
+            case "begin" -> "The start of a block, often around a namespace.";
+            case "end" -> "The end of the block opened by begin.";
+            case "namespace" -> "Names a group of beliefs and plans so they do not mix with the others.";
+            case "global" -> "The namespace is visible to the other modules.";
+            case "local" -> "The namespace stays inside this file.";
+            case "source" -> "An annotation of which agent sent the belief or the goal. It is written in a plan so the agent reacts only to a message from a particular agent.";
+            case "MAS" -> "The name of the multi-agent system. The environment and the agents follow inside the braces.";
+            case "agents" -> "The list of agents. A name looks for name.asl in the same folder. #5 starts five copies.";
+            case "environment" -> "The Java class of the environment. It provides perceptions and runs external actions.";
+            case "infrastructure" -> "How the agents are started. Centralised keeps them in one process.";
+            case "Centralised" -> "All agents run in one program, on one machine.";
+            case "executionControl" -> "Extra control over the agents' steps, useful for a demonstration.";
+            case "classpath" -> "Where the Java classes of the environment and the architectures are.";
+            case "aslSourcePath" -> "The folder of .asl files, when they are not next to the .mas2j file.";
+            case "agentClass" -> "A Java class that replaces Jason's standard agent.";
+            case "agentArchClass" -> "The architecture: how the agent perceives, sends messages, and performs external actions.";
+            case "beliefBaseClass" -> "Another implementation of the belief base.";
+            case "goals" -> "Goals the agent receives when it starts.";
+            case "beliefs" -> "Beliefs the agent starts with.";
+            case "at" -> "Which machine the agent should run on.";
+            case "verbose" -> "How detailed the logs should be.";
+            case "discard" -> "Which events to ignore.";
+            case "mas" -> "In a .jcm file: the name of the JaCaMo project.";
+            case "agent" -> "In .jcm: one agent, its goals, beliefs, and organisation.";
+            case "workspace" -> "A CArtAgO workspace, where the artifacts live.";
+            case "artifact" -> "An artifact in the environment. Agents use it as a tool.";
+            case "organisation" -> "A Moise organisation: groups, schemes, and roles.";
+            case "group" -> "A group in the organisation.";
+            case "scheme" -> "A scheme of social goals.";
+            case "roles" -> "Roles the agent can take.";
+            case "join" -> "The agent joins the group.";
+            case "focus" -> "The agent watches the artifact and receives its events.";
+            case "platform" -> "Where the JaCaMo system runs.";
+            case "uses" -> "Which organisation or artifact the agent uses.";
+            case "instances" -> "How many copies of the agent to start.";
+            case "asl-path" -> "The folder of AgentSpeak files.";
+            case "class-path" -> "The folder of Java classes.";
+            case "ag-class" -> "The Java class of the agent.";
+            case "ag-arch" -> "The agent architecture.";
+            case "ag-bb-class" -> "The class of the belief base.";
+            case "players" -> "Who takes part in the scheme or the group.";
+            case "responsible-for" -> "Which group is responsible for the scheme.";
+            case "debug" -> "Tracing is on for this agent or artifact.";
+            default -> null;
+        };
     }
 
     private static void action(String name, String signature, String body) {

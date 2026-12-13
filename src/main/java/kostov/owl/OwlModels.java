@@ -10,6 +10,7 @@ import org.apache.jena.rdf.model.StmtIterator;
 import org.apache.jena.vocabulary.OWL;
 import org.apache.jena.vocabulary.RDF;
 import org.apache.jena.vocabulary.RDFS;
+import kostov.i18n.L;
 import org.jetbrains.annotations.NotNull;
 import org.w3c.dom.Element;
 
@@ -135,7 +136,9 @@ public final class OwlModels {
             }
             return model;
         } catch (Exception exception) {
-            throw new IllegalArgumentException("Файлът не е RDF/XML, Turtle или OWL/XML: " + exception.getMessage(), exception);
+            throw new IllegalArgumentException(L.t(
+                    "The file is not RDF/XML, Turtle, or OWL/XML: ",
+                    "Файлът не е RDF/XML, Turtle или OWL/XML: ") + exception.getMessage(), exception);
         }
     }
 

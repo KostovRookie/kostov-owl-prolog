@@ -3,6 +3,7 @@ package kostov.jason;
 import jason.asSyntax.ASSyntax;
 import jason.asSyntax.parser.ParseException;
 import jason.asSyntax.parser.TokenMgrError;
+import kostov.i18n.L;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
@@ -79,7 +80,8 @@ public final class JasonCompiler {
         }
         if (piece.startsWith("{")) {
             if (count(piece, '{') != count(piece, '}')) {
-                issues.add(new Issue(body, Math.min(text.length(), body + 1), "Директивата няма затваряща скоба }.", true));
+                issues.add(new Issue(body, Math.min(text.length(), body + 1),
+                        L.t("The directive has no closing }.", "Директивата няма затваряща скоба }."), true));
             }
             return;
         }
@@ -100,9 +102,11 @@ public final class JasonCompiler {
             String image = token == null || token.image == null ? "" : token.image;
             issues.add(new Issue(at, at + length, message(image, unfinished), true));
         } catch (TokenMgrError error) {
-            issues.add(new Issue(body, Math.min(text.length(), body + 1), "Думата или низът не са завършени.", true));
+            issues.add(new Issue(body, Math.min(text.length(), body + 1),
+                    L.t("A word or string is unfinished.", "Думата или низът не са завършени."), true));
         } catch (RuntimeException exception) {
-            issues.add(new Issue(body, Math.min(text.length(), body + 1), "Клазата не се чете като Jason код.", true));
+            issues.add(new Issue(body, Math.min(text.length(), body + 1),
+                    L.t("The clause cannot be read as Jason code.", "Клазата не се чете като Jason код."), true));
         }
     }
 
@@ -139,7 +143,8 @@ public final class JasonCompiler {
                 continue;
             }
             issues.add(new Issue(matcher.start(), matcher.end(),
-                    name + " не е стандартно действие на Jason. Ако е твоё Java действие, предупреждението може да остане.",
+                    L.t(name + " is not a standard Jason action. If it is your own Java action, the warning can stay.",
+                            name + " не е стандартно действие на Jason. Ако е твоё Java действие, предупреждението може да остане."),
                     false));
         }
     }
@@ -156,9 +161,11 @@ public final class JasonCompiler {
 
     private static String message(String image, boolean unfinished) {
         if (unfinished || image.isBlank()) {
-            return "Клазата не е завършена. Планът, правилото или вярването свършват с точка.";
+            return L.t("The clause is unfinished. A plan, rule, or belief ends with a period.",
+                    "Клазата не е завършена. Планът, правилото или вярването свършват с точка.");
         }
-        return "Синтактична грешка около \"" + image + "\".";
+        return L.t("Syntax error around \"" + image + "\".",
+                "Синтактична грешка около \"" + image + "\".");
     }
 
     private static int offsetIn(String piece, int line, int column) {

@@ -4,7 +4,7 @@ plugins {
 }
 
 group = "bg.kostov"
-version = "1.0.0"
+version = "1.0.1"
 
 repositories {
     mavenCentral()
@@ -39,8 +39,8 @@ java {
 
 intellijPlatform {
     pluginConfiguration {
-        name = "Kostov — Ontology, OWL, Prolog & JaCaMo"
-        version = "1.0.0"
+        name = "Kostov - Ontology, OWL, Prolog & JaCaMo"
+        version = "1.0.1"
         ideaVersion {
             sinceBuild = "253"
             untilBuild = provider { null }
