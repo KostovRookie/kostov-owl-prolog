@@ -1,0 +1,34 @@
+<templateSet group="Jason">
+    <template name="j-plan" value="+!$NAME$&#10;   : $CONTEXT$&#10;&lt;- &#10;   .print(&quot;$TEXT$&quot;);&#10;   ." description="Achievement plan" toReformat="false" toShortenFQNames="false">
+        <variable name="NAME" expression="" defaultValue="&quot;plan&quot;" alwaysStopAt="true"/>
+        <variable name="CONTEXT" expression="" defaultValue="&quot;true&quot;" alwaysStopAt="true"/>
+        <variable name="TEXT" expression="" defaultValue="&quot;done&quot;" alwaysStopAt="true"/>
+        <context>
+            <option name="JASON" value="true"/>
+        </context>
+    </template>
+    <template name="j-fail" value="-!$NAME$&#10;   : $CONTEXT$&#10;&lt;- &#10;   .print(&quot;$TEXT$&quot;);&#10;   ." description="Failed achievement plan" toReformat="false" toShortenFQNames="false">
+        <variable name="NAME" expression="" defaultValue="&quot;plan&quot;" alwaysStopAt="true"/>
+        <variable name="CONTEXT" expression="" defaultValue="&quot;true&quot;" alwaysStopAt="true"/>
+        <variable name="TEXT" expression="" defaultValue="&quot;failed&quot;" alwaysStopAt="true"/>
+        <context>
+            <option name="JASON" value="true"/>
+        </context>
+    </template>
+    <template name="j-test" value="+?$NAME$&#10;   : $CONTEXT$&#10;&lt;- &#10;   .print(&quot;$TEXT$&quot;);&#10;   ." description="Test plan" toReformat="false" toShortenFQNames="false">
+        <variable name="NAME" expression="" defaultValue="&quot;plan&quot;" alwaysStopAt="true"/>
+        <variable name="CONTEXT" expression="" defaultValue="&quot;true&quot;" alwaysStopAt="true"/>
+        <variable name="TEXT" expression="" defaultValue="&quot;ok&quot;" alwaysStopAt="true"/>
+        <context>
+            <option name="JASON" value="true"/>
+        </context>
+    </template>
+    <template name="j-rule" value="$HEAD$&#10;   :- $A$ &amp;&#10;      $B$." description="Rule" toReformat="false" toShortenFQNames="false">
+        <variable name="HEAD" expression="" defaultValue="&quot;head&quot;" alwaysStopAt="true"/>
+        <variable name="A" expression="" defaultValue="&quot;part&quot;" alwaysStopAt="true"/>
+        <variable name="B" expression="" defaultValue="&quot;part&quot;" alwaysStopAt="true"/>
+        <context>
+            <option name="JASON" value="true"/>
+        </context>
+    </template>
+</templateSet>

@@ -1,0 +1,6 @@
+<idea-plugin>
+    <extensions defaultExtensionNs="com.intellij">
+        <completion.contributor language="kotlin" implementationClass="kostov.owl.OwlCompletionContributor"/>
+        <completion.confidence language="kotlin" implementationClass="kostov.owl.OwlStringCompletionConfidence" order="first"/>
+    </extensions>
+</idea-plugin>

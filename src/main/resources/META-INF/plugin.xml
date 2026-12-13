@@ -1,0 +1,104 @@
+<idea-plugin>
+    <id>kostov.owl</id>
+    <name>Kostov — Ontology, OWL, Prolog &amp; JaCaMo</name>
+    <vendor email="georgihristovkostov@gmail.com" url="https://kostovplovdiv.bg">Georgi Kostov</vendor>
+    <description><![CDATA[
+        <p><b>Kostov — Ontology, OWL, Prolog &amp; JaCaMo</b> is for students and teachers
+        who work with ontologies, Prolog, and JaCaMo.</p>
+        <p>Open an OWL ontology in RDF/XML, Turtle, or OWL/XML. The plugin shows classes,
+        properties, individuals, relations, attributes, and axiom counts, plus a zoomable
+        class diagram and SPARQL queries. Click an entity to jump to its source,
+        or open the file in Protégé.</p>
+        <p>In Java and Kotlin, a string that names an ontology entity offers completion
+        and a hover that says where it is used. In Prolog, JSON written inside a string
+        is checked, and a broken JSON value is underlined.</p>
+        <p>Hold the pointer over a class, property, individual, or OWL construct
+        (<code>owl:someValuesFrom</code>, <code>rdfs:subClassOf</code>, <code>xsd:decimal</code>)
+        and a short explanation appears: what it means in this ontology, its label,
+        restrictions, and where it is used. Names from the open ontology are suggested
+        as you type, and a broken RDF or Turtle file is underlined.</p>
+        <p>JaCaMo project files (<code>.mas2j</code>, <code>.jcm</code>) and Jason agents
+        (<code>.asl</code>) are highlighted the same way as in JaCaMo4Code. Hold the pointer
+        over a keyword, variable, or internal action such as <code>.send</code> to read what it does.
+        Syntax errors are underlined, and typing <code>.</code> suggests the standard actions.
+        The gutter icon next to <code>MAS</code> runs the system from that file's folder
+        and underlines the line where Jason stopped.
+        A <code>.mas2j</code> file lists its agents in the structure view and warns when
+        the matching <code>.asl</code> file is missing beside it. In an <code>.asl</code>
+        file, type <code>j-plan</code> and press Tab for a plan template, or <code>.se</code>
+        for action suggestions.</p>
+        <p>Author: Georgi Kostov, staff engineer.
+        For any questions, advice and help:
+        <a href="mailto:georgihristovkostov@gmail.com">georgihristovkostov@gmail.com</a>
+        or <a href="https://kostovplovdiv.bg">kostovplovdiv.bg</a>.</p>
+    ]]></description>
+    <depends>com.intellij.modules.platform</depends>
+    <depends optional="true" config-file="kostov-owl-kotlin.xml">org.jetbrains.kotlin</depends>
+    <depends optional="true" config-file="kostov-jason-run.xml">com.intellij.modules.java</depends>
+    <depends>com.intellij.modules.json</depends>
+    <depends>com.intellij.modules.xml</depends>
+
+    <extensions defaultExtensionNs="com.intellij">
+        <fileType name="Prolog"
+                  implementationClass="kostov.prolog.PrologFileType"
+                  fieldName="INSTANCE"
+                  language="Prolog"
+                  extensions="pl;pro"/>
+        <lang.parserDefinition language="Prolog"
+                               implementationClass="kostov.prolog.PrologParserDefinition"/>
+        <lang.syntaxHighlighterFactory language="Prolog"
+                                       implementationClass="kostov.prolog.PrologSyntaxHighlighterFactory"/>
+        <multiHostInjector implementation="kostov.prolog.PrologJsonInjector"/>
+        <fileTypeOverrider implementation="kostov.owl.OwlFileTypeOverrider"/>
+        <toolWindow id="Kostov OWL Prolog"
+                    anchor="right"
+                    factoryClass="kostov.owl.OwlToolWindowFactory"
+                    icon="AllIcons.FileTypes.Xml"/>
+        <editorFactoryListener implementation="kostov.owl.OwlHoverInstaller"/>
+        <annotator language="XML" implementationClass="kostov.owl.OwlXmlAnnotator"/>
+        <completion.contributor language="JAVA" implementationClass="kostov.owl.OwlCompletionContributor"/>
+        <completion.confidence language="JAVA" implementationClass="kostov.owl.OwlStringCompletionConfidence" order="first"/>
+        <fileType name="MAS2J"
+                  implementationClass="kostov.mas2j.Mas2jFileType"
+                  fieldName="INSTANCE"
+                  language="MAS2J"
+                  extensions="mas2j"/>
+        <lang.parserDefinition language="MAS2J"
+                               implementationClass="kostov.mas2j.Mas2jParserDefinition"/>
+        <lang.syntaxHighlighterFactory language="MAS2J"
+                                       implementationClass="kostov.mas2j.Mas2jSyntaxHighlighterFactory"/>
+        <lang.psiStructureViewFactory language="MAS2J"
+                                      implementationClass="kostov.mas2j.Mas2jStructureViewFactory"/>
+        <annotator language="MAS2J" implementationClass="kostov.mas2j.Mas2jAnnotator"/>
+        <fileType name="Jason"
+                  implementationClass="kostov.jason.JasonFileType"
+                  fieldName="INSTANCE"
+                  language="Jason"
+                  extensions="asl"/>
+        <lang.parserDefinition language="Jason"
+                               implementationClass="kostov.jason.JasonParserDefinition"/>
+        <lang.syntaxHighlighterFactory language="Jason"
+                                       implementationClass="kostov.jason.JasonParserDefinition$HighlighterFactory"/>
+        <completion.contributor language="Jason" implementationClass="kostov.jason.JasonCompletionContributor"/>
+        <externalAnnotator language="Jason" implementationClass="kostov.jason.JasonSyntaxAnnotator"/>
+        <completion.contributor language="MAS2J" implementationClass="kostov.mas2j.Mas2jCompletionContributor"/>
+        <externalAnnotator language="MAS2J" implementationClass="kostov.mas2j.Mas2jSyntaxAnnotator"/>
+        <externalAnnotator language="XML" implementationClass="kostov.owl.OwlSyntaxAnnotator"/>
+        <externalAnnotator language="TEXT" implementationClass="kostov.owl.OwlSyntaxAnnotator"/>
+        <completion.contributor language="XML" implementationClass="kostov.owl.OwlNameCompletion"/>
+        <completion.contributor language="TEXT" implementationClass="kostov.owl.OwlNameCompletion"/>
+        <typedHandler implementation="kostov.jason.JasonTypedHandler"/>
+        <typedHandler implementation="kostov.owl.OwlTypedHandler"/>
+        <fileType name="JCM"
+                  implementationClass="kostov.jcm.JcmFileType"
+                  fieldName="INSTANCE"
+                  language="JCM"
+                  extensions="jcm"/>
+        <lang.parserDefinition language="JCM"
+                               implementationClass="kostov.jcm.JcmSupport$Parser"/>
+        <lang.syntaxHighlighterFactory language="JCM"
+                                       implementationClass="kostov.jcm.JcmSupport$HighlighterFactory"/>
+        <liveTemplateContext contextId="JASON" implementation="kostov.jason.JasonTemplateContext"/>
+        <defaultLiveTemplates file="/liveTemplates/Jason.xml"/>
+    </extensions>
+</idea-plugin>

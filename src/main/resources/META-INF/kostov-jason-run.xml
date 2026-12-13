@@ -1,0 +1,8 @@
+<idea-plugin>
+    <extensions defaultExtensionNs="com.intellij">
+        <runLineMarkerContributor language="MAS2J" implementationClass="kostov.mas2j.Mas2jRunLineMarker"/>
+        <postStartupActivity implementation="kostov.mas2j.JasonRunErrorWatcher"/>
+        <projectService serviceImplementation="kostov.mas2j.JasonRunMarks"/>
+        <annotator language="Jason" implementationClass="kostov.jason.JasonRunErrorAnnotator"/>
+    </extensions>
+</idea-plugin>
