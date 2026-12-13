@@ -1,8 +1,10 @@
-# Kostov — Ontology, OWL, Prolog & JaCaMo
+# Kostov - Ontology, OWL, Prolog & JaCaMo
 
 IntelliJ IDEA plugin for students and teachers who work with ontologies, Prolog, and JaCaMo.
 
 Requires IntelliJ IDEA 2025.3 or newer.
+
+The tool window, hovers, and inspections are in English. They switch to Bulgarian when the IDE language is Bulgarian.
 
 ## What it does
 
@@ -20,7 +22,7 @@ On this Mac, Ctrl+Space switches the keyboard language. Use Ctrl+Shift+Space for
 ./gradlew buildPlugin
 ```
 
-The installable zip is `build/distributions/kostov-owl-prolog-1.0.0.zip`. In IntelliJ: Settings → Plugins → gear icon → Install Plugin from Disk.
+The installable zip is `build/distributions/kostov-owl-prolog-1.0.1.zip`. In IntelliJ: Settings → Plugins → gear icon → Install Plugin from Disk.
 
 ## Author
 

@@ -25,6 +25,7 @@ import com.intellij.openapi.ui.Messages;
 import com.intellij.openapi.vfs.VirtualFile;
 import com.intellij.psi.PsiElement;
 import com.intellij.psi.PsiFile;
+import kostov.i18n.L;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -39,12 +40,13 @@ public final class Mas2jRunLineMarker extends RunLineMarkerContributor {
         if (!"MAS".equals(element.getText())) {
             return null;
         }
-        return new Info(AllIcons.Actions.Execute, new AnAction[]{RUN}, ignored -> "Пусни JaCaMo");
+        return new Info(AllIcons.Actions.Execute, new AnAction[]{RUN},
+                ignored -> L.t("Run JaCaMo", "Пусни JaCaMo"));
     }
 
     private static final class RunAction extends AnAction {
         private RunAction() {
-            super("Пусни JaCaMo");
+            super(() -> L.t("Run JaCaMo", "Пусни JaCaMo"));
         }
 
         @Override
@@ -69,7 +71,8 @@ public final class Mas2jRunLineMarker extends RunLineMarkerContributor {
             }
             if (module == null) {
                 Messages.showErrorDialog(project,
-                        "Отвори папката като Maven проект, за да има Jason и класовете на агента в пътя.",
+                        L.t("Open the folder as a Maven project so Jason and the agent classes are on the path.",
+                                "Отвори папката като Maven проект, за да има Jason и класовете на агента в пътя."),
                         "JaCaMo");
                 return;
             }
@@ -93,7 +96,8 @@ public final class Mas2jRunLineMarker extends RunLineMarkerContributor {
                 configuration.checkConfiguration();
             } catch (RuntimeConfigurationException exception) {
                 Messages.showErrorDialog(project,
-                        "В модула няма jason.infra.local.RunLocalMAS. Презареди Maven проекта, за да влезе jason-interpreter.",
+                        L.t("This module has no jason.infra.local.RunLocalMAS. Reload the Maven project so jason-interpreter is on the classpath.",
+                                "В модула няма jason.infra.local.RunLocalMAS. Презареди Maven проекта, за да влезе jason-interpreter."),
                         "JaCaMo");
                 return;
             }

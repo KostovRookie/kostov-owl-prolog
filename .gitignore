@@ -3,6 +3,8 @@ build/
 out/
 .idea/
 *.iml
+*.hprof
+.DS_Store
 
 # Project exclude paths
 /.intellijPlatform/

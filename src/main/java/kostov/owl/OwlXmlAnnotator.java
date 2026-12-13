@@ -10,6 +10,7 @@ import com.intellij.psi.PsiDocumentManager;
 import com.intellij.psi.PsiElement;
 import com.intellij.psi.xml.XmlAttribute;
 import com.intellij.psi.xml.XmlAttributeValue;
+import kostov.i18n.L;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -65,21 +66,26 @@ public final class OwlXmlAnnotator implements Annotator {
 
     private static @Nullable String syntaxProblem(String raw) {
         if (raw.chars().anyMatch(Character::isWhitespace)) {
-            return "Адресът съдържа интервал и не е валиден.";
+            return L.t("The address contains a space and is not valid.",
+                    "Адресът съдържа интервал и не е валиден.");
         }
         if ((raw.startsWith("http") || raw.startsWith("www.")) && !raw.contains("://")) {
-            return "Липсва \"://\" в адреса. Пример: https://example.org/name";
+            return L.t("The address is missing \"://\". Example: https://example.org/name",
+                    "Липсва \"://\" в адреса. Пример: https://example.org/name");
         }
         try {
             URI uri = new URI(raw);
             String scheme = uri.getScheme();
             if (("http".equalsIgnoreCase(scheme) || "https".equalsIgnoreCase(scheme))
                     && (uri.getHost() == null || uri.getHost().isBlank())) {
-                return "Адресът е непълен: след http:// трябва да има хост.";
+                return L.t("The address is incomplete: a host is required after http://.",
+                        "Адресът е непълен: след http:// трябва да има хост.");
             }
         } catch (URISyntaxException exception) {
-            String where = exception.getIndex() >= 0 ? " на позиция " + exception.getIndex() : "";
-            return "Невалиден адрес" + where + ": " + exception.getReason();
+            String where = exception.getIndex() >= 0
+                    ? L.t(" at position " + exception.getIndex(), " на позиция " + exception.getIndex())
+                    : "";
+            return L.t("Invalid address", "Невалиден адрес") + where + ": " + exception.getReason();
         }
         return null;
     }
@@ -90,10 +96,12 @@ public final class OwlXmlAnnotator implements Annotator {
         }
         if (index.namespace != null && !index.namespace.isBlank() && raw.startsWith(index.namespace)) {
             String local = raw.substring(index.namespace.length());
-            return "В тази онтология няма елемент \"" + local + "\". Провери името в адреса.";
+            return L.t("This ontology has no element \"" + local + "\". Check the name in the address.",
+                    "В тази онтология няма елемент \"" + local + "\". Провери името в адреса.");
         }
         if (raw.startsWith("#") && !index.knows(raw.substring(1))) {
-            return "В тази онтология няма елемент \"" + raw.substring(1) + "\".";
+            return L.t("This ontology has no element \"" + raw.substring(1) + "\".",
+                    "В тази онтология няма елемент \"" + raw.substring(1) + "\".");
         }
         return null;
     }

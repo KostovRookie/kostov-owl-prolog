@@ -9,6 +9,7 @@ import com.intellij.codeInsight.completion.CompletionUtilCore;
 import com.intellij.codeInsight.lookup.LookupElementBuilder;
 import com.intellij.patterns.PlatformPatterns;
 import com.intellij.util.ProcessingContext;
+import kostov.i18n.L;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.LinkedHashSet;
@@ -65,7 +66,7 @@ public final class JasonCompletionContributor extends CompletionContributor {
                     seen.add(names.group(1));
                 }
                 for (String name : seen) {
-                    matched.addElement(LookupElementBuilder.create(name).withTypeText("от този файл"));
+                    matched.addElement(LookupElementBuilder.create(name).withTypeText(L.t("from this file", "от този файл")));
                 }
             } catch (RuntimeException ignored) {
                 // Completion must not break the editor popup.

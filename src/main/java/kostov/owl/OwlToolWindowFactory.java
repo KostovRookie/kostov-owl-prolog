@@ -19,6 +19,7 @@ import com.intellij.openapi.wm.ToolWindowFactory;
 import com.intellij.ide.util.PropertiesComponent;
 import com.intellij.ui.components.JBScrollPane;
 import com.intellij.ui.content.ContentFactory;
+import kostov.i18n.L;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -73,7 +74,7 @@ public final class OwlToolWindowFactory implements ToolWindowFactory {
                         for (VFileEvent event : events) {
                             if (ui.file != null && ui.file.equals(event.getFile())) {
                                 ApplicationManager.getApplication().invokeLater(() -> {
-                                    ui.note("Файлът е променен на диска");
+                                    ui.note(L.t("The file changed on disk", "Файлът е променен на диска"));
                                     ui.load(new VirtualFile[]{ui.file});
                                 });
                             }
@@ -85,21 +86,23 @@ public final class OwlToolWindowFactory implements ToolWindowFactory {
     private static final class Studio {
         private final Project project;
         private final JPanel panel = new JPanel(new BorderLayout());
-        private final JTree tree = new JTree(new DefaultMutableTreeNode("Отвори .owl файл"));
+        private final JTree tree = new JTree(new DefaultMutableTreeNode(L.t("Open an .owl file", "Отвори .owl файл")));
         private final OwlGraphPanel graph = new OwlGraphPanel();
         private final JTextArea queryField = new JTextArea(OwlSparql.prefixes("") + """
                 SELECT ?class ?label WHERE {
                   ?class a owl:Class .
-                  OPTIONAL { ?class rdfs:label ?label . FILTER(lang(?label) = "bg") }
+                  OPTIONAL { ?class rdfs:label ?label }
                 }
                 LIMIT 30
                 """, 8, 40);
         private final DefaultTableModel tableModel = new DefaultTableModel();
         private final JTable resultTable = new JTable(tableModel);
         private final JLabel queryStatus = new JLabel(" ");
-        private final JLabel selection = new JLabel("Нищо не е избрано");
+        private final JLabel selection = new JLabel(L.t("Nothing is selected", "Нищо не е избрано"));
         private final DefaultListModel<String> history = new DefaultListModel<>();
-        private final JTextArea problems = new JTextArea("Няма грешки при четене на онтологията.");
+        private final JTextArea problems = new JTextArea(L.t(
+                "No errors while reading the ontology.",
+                "Няма грешки при четене на онтологията."));
         private VirtualFile file;
         private OwlIndex index;
         private OwlIndex.Entity selected;
@@ -127,15 +130,15 @@ public final class OwlToolWindowFactory implements ToolWindowFactory {
             });
 
             var tabs = new JTabbedPane();
-            tabs.addTab("Структура", new JBScrollPane(tree));
-            tabs.addTab("Визуализация", visualization());
-            tabs.addTab("Заявки", queryPanel());
-            tabs.addTab("Помощ", new JBScrollPane(help()));
-            tabs.addTab("Технически", technical());
+            tabs.addTab(L.t("Structure", "Структура"), new JBScrollPane(tree));
+            tabs.addTab(L.t("Diagram", "Визуализация"), visualization());
+            tabs.addTab(L.t("Queries", "Заявки"), queryPanel());
+            tabs.addTab(L.t("Help", "Помощ"), new JBScrollPane(help()));
+            tabs.addTab(L.t("Technical", "Технически"), technical());
 
-            var source = new JButton("Към източника");
+            var source = new JButton(L.t("Go to source", "Към източника"));
             source.addActionListener(event -> openSource());
-            var protege = new JButton("Отвори в Protégé");
+            var protege = new JButton(L.t("Open in Protégé", "Отвори в Protégé"));
             protege.addActionListener(event -> openProtege());
             var bar = new JPanel(new FlowLayout(FlowLayout.LEFT));
             bar.add(source);
@@ -149,9 +152,9 @@ public final class OwlToolWindowFactory implements ToolWindowFactory {
         private JPanel visualization() {
             var zoomIn = new JButton("+");
             var zoomOut = new JButton("−");
-            var fit = new JButton("Вмести");
-            var expand = new JButton("Разгъни");
-            var collapse = new JButton("Свий");
+            var fit = new JButton(L.t("Fit", "Вмести"));
+            var expand = new JButton(L.t("Expand", "Разгъни"));
+            var collapse = new JButton(L.t("Collapse", "Свий"));
             zoomIn.addActionListener(event -> graph.zoomBy(1.2));
             zoomOut.addActionListener(event -> graph.zoomBy(0.8));
             fit.addActionListener(event -> graph.fit());
@@ -173,14 +176,14 @@ public final class OwlToolWindowFactory implements ToolWindowFactory {
             queryField.setLineWrap(true);
             queryField.setWrapStyleWord(true);
             var examples = new JComboBox<>(new String[]{
-                    "Класове с български етикет",
-                    "Подкласове",
-                    "Индивиди и типове",
-                    "Литерали",
-                    "Ограничения"
+                    L.t("Classes and labels", "Класове и етикети"),
+                    L.t("Subclasses", "Подкласове"),
+                    L.t("Individuals and types", "Индивиди и типове"),
+                    L.t("Literals", "Литерали"),
+                    L.t("Restrictions", "Ограничения")
             });
             examples.addActionListener(event -> queryField.setText(example(String.valueOf(examples.getSelectedItem()))));
-            var run = new JButton("Пусни SPARQL");
+            var run = new JButton(L.t("Run SPARQL", "Пусни SPARQL"));
             run.addActionListener(event -> runQuery());
             var top = new JPanel(new BorderLayout(6, 6));
             top.add(examples, BorderLayout.NORTH);
@@ -196,14 +199,14 @@ public final class OwlToolWindowFactory implements ToolWindowFactory {
 
         private String example(String name) {
             String body = switch (name) {
-                case "Подкласове" -> """
+                case "Subclasses", "Подкласове" -> """
                         SELECT ?child ?parent WHERE {
                           ?child rdfs:subClassOf ?parent .
                           FILTER(isIRI(?child) && isIRI(?parent))
                         }
                         LIMIT 40
                         """;
-                case "Индивиди и типове" -> """
+                case "Individuals and types", "Индивиди и типове" -> """
                         SELECT ?individual ?type WHERE {
                           ?individual a ?type .
                           FILTER(isIRI(?individual) && isIRI(?type)
@@ -214,14 +217,14 @@ public final class OwlToolWindowFactory implements ToolWindowFactory {
                         }
                         LIMIT 40
                         """;
-                case "Литерали" -> """
+                case "Literals", "Литерали" -> """
                         SELECT ?subject ?property ?value WHERE {
                           ?subject ?property ?value .
                           FILTER(isLiteral(?value))
                         }
                         LIMIT 40
                         """;
-                case "Ограничения" -> """
+                case "Restrictions", "Ограничения" -> """
                         SELECT ?class ?property ?value WHERE {
                           ?class rdfs:subClassOf ?restriction .
                           ?restriction owl:onProperty ?property .
@@ -241,7 +244,23 @@ public final class OwlToolWindowFactory implements ToolWindowFactory {
         }
 
         private JTextArea help() {
-            var area = new JTextArea("""
+            var area = new JTextArea(L.t("""
+                    Plugin for students and teachers. It reads RDF/XML, Turtle, and OWL/XML.
+
+                    Structure shows classes, properties, individuals, links, attributes, and axiom counts.
+                    Diagram: the wheel zooms, dragging the background moves the canvas, dragging a box moves it.
+                    Double-click collapses or expands subclasses. The +, −, Fit, Expand, and Collapse buttons do the same.
+                    Queries are SPARQL, as in Protégé. Double-click a URI to open that line in the file.
+                    Technical keeps a reload history and shows the full error text if the file or the query fails.
+                    Open in Protégé launches the file in the external editor when Protégé is installed.
+
+                    Prolog: a string that starts with { or [ is checked as JSON.
+
+                    Author: Georgi Kostov, staff engineer
+                    Questions, advice, and help:
+                    georgihristovkostov@gmail.com
+                    kostovplovdiv.bg
+                    """, """
                     Плъгин за студенти и преподаватели. Чете RDF/XML, Turtle и OWL/XML.
 
                     Структура показва класове, свойства, инстанции, връзки, атрибути и брой аксиоми.
@@ -257,7 +276,7 @@ public final class OwlToolWindowFactory implements ToolWindowFactory {
                     За въпроси, съвети и помощ:
                     georgihristovkostov@gmail.com
                     kostovplovdiv.bg
-                    """);
+                    """));
             area.setEditable(false);
             area.setLineWrap(true);
             area.setWrapStyleWord(true);
@@ -276,7 +295,9 @@ public final class OwlToolWindowFactory implements ToolWindowFactory {
             if (owl == null) {
                 index = null;
                 graph.setIndex(null);
-                setRoot(new DefaultMutableTreeNode("Отвори онтология (.owl, .ttl, .owx)"));
+                setRoot(new DefaultMutableTreeNode(L.t(
+                        "Open an ontology (.owl, .ttl, .owx)",
+                        "Отвори онтология (.owl, .ttl, .owx)")));
                 return;
             }
             VirtualFile current = owl;
@@ -293,9 +314,9 @@ public final class OwlToolWindowFactory implements ToolWindowFactory {
                     ApplicationManager.getApplication().invokeLater(() -> show(parsed));
                 } catch (RuntimeException exception) {
                     ApplicationManager.getApplication().invokeLater(() -> {
-                        setRoot(new DefaultMutableTreeNode("Грешка при четене"));
+                        setRoot(new DefaultMutableTreeNode(L.t("Could not read the file", "Грешка при четене")));
                         graph.setIndex(null);
-                        fail("Онтологията не се чете", exception);
+                        fail(L.t("The ontology could not be read", "Онтологията не се чете"), exception);
                     });
                 }
             });
@@ -305,10 +326,14 @@ public final class OwlToolWindowFactory implements ToolWindowFactory {
             index = parsed;
             graph.setIndex(parsed);
             setRoot(parsed.toTree(file.getName()));
-            problems.setText("Няма грешки при четене на онтологията.");
-            note("Презаредено: " + parsed.classes.size() + " класа, "
-                    + parsed.individuals.size() + " индивида, "
-                    + parsed.logicalAxioms + " логически аксиоми");
+            problems.setText(L.t("No errors while reading the ontology.",
+                    "Няма грешки при четене на онтологията."));
+            note(L.t("Reloaded: ", "Презаредено: ") + parsed.classes.size()
+                    + L.t(" classes, ", " класа, ")
+                    + parsed.individuals.size()
+                    + L.t(" individuals, ", " индивида, ")
+                    + parsed.logicalAxioms
+                    + L.t(" logical axioms", " логически аксиоми"));
             refreshPrefix();
         }
 
@@ -362,7 +387,7 @@ public final class OwlToolWindowFactory implements ToolWindowFactory {
 
         private void runQuery() {
             if (file == null) {
-                queryStatus.setText("Отвори .owl файл");
+                queryStatus.setText(L.t("Open an ontology file", "Отвори .owl файл"));
                 return;
             }
             VirtualFile current = file;
@@ -379,7 +404,7 @@ public final class OwlToolWindowFactory implements ToolWindowFactory {
                     OwlSparql.Table table = OwlSparql.run(bytes, sparql, index == null ? "" : index.namespace);
                     ApplicationManager.getApplication().invokeLater(() -> showTable(table));
                 } catch (RuntimeException exception) {
-                    ApplicationManager.getApplication().invokeLater(() -> fail("SPARQL грешка", exception));
+                    ApplicationManager.getApplication().invokeLater(() -> fail(L.t("SPARQL error", "SPARQL грешка"), exception));
                 }
             });
         }
@@ -390,8 +415,8 @@ public final class OwlToolWindowFactory implements ToolWindowFactory {
             for (java.util.List<String> row : table.rows()) {
                 tableModel.addRow(row.toArray());
             }
-            queryStatus.setText(table.rows().size() + " реда");
-            note("SPARQL върна " + table.rows().size() + " реда");
+            queryStatus.setText(table.rows().size() + L.t(" rows", " реда"));
+            note(L.t("SPARQL returned ", "SPARQL върна ") + table.rows().size() + L.t(" rows", " реда"));
         }
 
         private void openResult() {
@@ -403,7 +428,8 @@ public final class OwlToolWindowFactory implements ToolWindowFactory {
             String value = String.valueOf(resultTable.getValueAt(row, column));
             OwlIndex.Entity entity = findByIri(value);
             if (entity == null) {
-                queryStatus.setText("Този резултат не е елемент от файла");
+                queryStatus.setText(L.t("This result is not an element of the file",
+                        "Този резултат не е елемент от файла"));
                 return;
             }
             select(entity);
@@ -430,12 +456,15 @@ public final class OwlToolWindowFactory implements ToolWindowFactory {
 
         private void select(@Nullable OwlIndex.Entity entity) {
             selected = entity;
-            selection.setText(entity == null ? "Нищо не е избрано" : entity.display());
+            selection.setText(entity == null ? L.t("Nothing is selected", "Нищо не е избрано") : entity.display());
         }
 
         private void openSource() {
             if (file == null || selected == null || selected.offset < 0) {
-                Messages.showInfoMessage(project, "Избери елемент от онтологията, който има ред в XML.", "Онтология");
+                Messages.showInfoMessage(project,
+                        L.t("Select an ontology element that has a line in the file.",
+                                "Избери елемент от онтологията, който има ред в XML."),
+                        L.t("Ontology", "Онтология"));
                 return;
             }
             new OpenFileDescriptor(project, file, selected.offset).navigate(true);
@@ -443,7 +472,7 @@ public final class OwlToolWindowFactory implements ToolWindowFactory {
 
         private void openProtege() {
             if (file == null) {
-                Messages.showInfoMessage(project, "Отвори .owl файл.", "Protégé");
+                Messages.showInfoMessage(project, L.t("Open an ontology file.", "Отвори .owl файл."), "Protégé");
                 return;
             }
             String app = protegeApp();
@@ -468,12 +497,16 @@ public final class OwlToolWindowFactory implements ToolWindowFactory {
                 return found;
             }
             if (Messages.showYesNoDialog(project,
-                    "Protégé не е намерен. Да посочиш ли приложението?",
-                    "Protégé", "Избери", "Отказ", null) != Messages.YES) {
+                    L.t("Protégé was not found. Do you want to choose the application?",
+                            "Protégé не е намерен. Да посочиш ли приложението?"),
+                    "Protégé",
+                    L.t("Choose", "Избери"),
+                    L.t("Cancel", "Отказ"),
+                    null) != Messages.YES) {
                 return null;
             }
             VirtualFile chosen = FileChooser.chooseFile(
-                    FileChooserDescriptorFactory.createSingleFileOrFolderDescriptor(), project, null);
+                    FileChooserDescriptorFactory.singleFileOrDir(), project, null);
             if (chosen == null) {
                 return null;
             }

@@ -1,7 +1,7 @@
 package kostov.owl;
 
 import com.intellij.openapi.application.ApplicationManager;
-import com.intellij.openapi.application.WriteIntentReadAction;
+import com.intellij.openapi.application.ReadAction;
 import com.intellij.openapi.project.Project;
 import com.intellij.openapi.util.Computable;
 import com.intellij.openapi.vfs.VirtualFile;
@@ -14,6 +14,8 @@ import com.intellij.psi.search.FilenameIndex;
 import com.intellij.psi.search.GlobalSearchScope;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+
+import kostov.i18n.L;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -192,16 +194,16 @@ public final class OwlCatalog {
                     continue;
                 }
                 if (index.classes.containsValue(entity)) {
-                    return "клас";
+                    return L.t("class", "клас");
                 }
                 if (index.objectProperties.containsValue(entity)) {
-                    return "обектно свойство";
+                    return L.t("object property", "обектно свойство");
                 }
                 if (index.dataProperties.containsValue(entity)) {
-                    return "свойство за данни";
+                    return L.t("data property", "свойство за данни");
                 }
                 if (index.individuals.containsValue(entity)) {
-                    return "индивид";
+                    return L.t("individual", "индивид");
                 }
             }
             return "OWL";
@@ -212,7 +214,7 @@ public final class OwlCatalog {
         if (ApplicationManager.getApplication().isReadAccessAllowed()) {
             return action.compute();
         }
-        return WriteIntentReadAction.compute(action);
+        return ReadAction.compute(action::compute);
     }
 
     private static @NotNull List<VirtualFile> ontologyFiles(Project project) {
@@ -283,54 +285,63 @@ public final class OwlCatalog {
             html.append("<br>").append(escape(entity.label));
         }
         html.append("<br>").append(escape(explains(kind, entity)));
-        section(html, "Коментар", entity.comments);
-        section(html, "Характеристики", entity.characteristics);
-        section(html, "Обратно свойство", entity.inverses);
-        section(html, "Суперкласове", entity.parents);
-        section(html, "Ограничения", entity.restrictions);
-        section(html, "Еквивалентни", entity.equivalents);
-        section(html, "Инстанции", entity.instances);
-        section(html, "Домейн", entity.domains);
-        section(html, "Диапазон", entity.ranges);
-        section(html, "Типове", entity.types);
-        section(html, "Връзки", entity.links);
-        section(html, "Атрибути", entity.attributes);
-        section(html, "Къде се използва в онтологията", mentionedIn(index, entity));
+        section(html, L.t("Comment", "Коментар"), entity.comments);
+        section(html, L.t("Characteristics", "Характеристики"), entity.characteristics);
+        section(html, L.t("Inverse property", "Обратно свойство"), entity.inverses);
+        section(html, L.t("Superclasses", "Суперкласове"), entity.parents);
+        section(html, L.t("Restrictions", "Ограничения"), entity.restrictions);
+        section(html, L.t("Equivalent", "Еквивалентни"), entity.equivalents);
+        section(html, L.t("Instances", "Инстанции"), entity.instances);
+        section(html, L.t("Domain", "Домейн"), entity.domains);
+        section(html, L.t("Range", "Диапазон"), entity.ranges);
+        section(html, L.t("Types", "Типове"), entity.types);
+        section(html, L.t("Links", "Връзки"), entity.links);
+        section(html, L.t("Attributes", "Атрибути"), entity.attributes);
+        section(html, L.t("Where it is used in the ontology", "Къде се използва в онтологията"), mentionedIn(index, entity));
         if (codeLines != null && codeLines.isEmpty()) {
-            html.append("<br><i>В този файл няма друг низ \"").append(escape(entity.name)).append("\"</i>");
+            html.append("<br><i>")
+                    .append(escape(L.t("This file has no other string \"" + entity.name + "\"",
+                            "В този файл няма друг низ \"" + entity.name + "\"")))
+                    .append("</i>");
         } else if (codeLines != null) {
-            html.append("<br><b>В този файл, редове:</b> ").append(escape(codeLines.toString()));
+            html.append("<br><b>")
+                    .append(escape(L.t("In this file, lines:", "В този файл, редове:")))
+                    .append("</b> ").append(escape(codeLines.toString()));
         }
         html.append("<br><i>").append(escape(fileName)).append("</i>");
     }
 
     private static @NotNull String explains(String kind, OwlIndex.Entity entity) {
         StringBuilder text = new StringBuilder();
-        if ("Клас".equals(kind)) {
-            text.append("Клас. Групира индивиди с общи свойства.");
+        if (L.t("Class", "Клас").equals(kind)) {
+            text.append(L.t("Class. Groups individuals that share properties.",
+                    "Клас. Групира индивиди с общи свойства."));
             if (!entity.parents.isEmpty()) {
-                text.append(" Подклас е на ").append(brief(entity.parents)).append('.');
+                text.append(L.t(" Subclass of ", " Подклас е на ")).append(brief(entity.parents)).append('.');
             }
             if (!entity.restrictions.isEmpty()) {
-                text.append(" Условие: ").append(brief(entity.restrictions)).append('.');
+                text.append(L.t(" Condition: ", " Условие: ")).append(brief(entity.restrictions)).append('.');
             }
-        } else if ("Обектно свойство".equals(kind)) {
-            text.append("Обектно свойство. Свързва индивид с друг индивид.");
+        } else if (L.t("Object property", "Обектно свойство").equals(kind)) {
+            text.append(L.t("Object property. Links one individual to another.",
+                    "Обектно свойство. Свързва индивид с друг индивид."));
             if (!entity.domains.isEmpty()) {
-                text.append(" Субектът е ").append(brief(entity.domains)).append('.');
+                text.append(L.t(" The subject is ", " Субектът е ")).append(brief(entity.domains)).append('.');
             }
             if (!entity.ranges.isEmpty()) {
-                text.append(" Стойността е ").append(brief(entity.ranges)).append('.');
+                text.append(L.t(" The value is ", " Стойността е ")).append(brief(entity.ranges)).append('.');
             }
-        } else if ("Свойство за данни".equals(kind)) {
-            text.append("Свойство за данни. Дава на индивид число или текст.");
+        } else if (L.t("Data property", "Свойство за данни").equals(kind)) {
+            text.append(L.t("Data property. Gives an individual a number or text.",
+                    "Свойство за данни. Дава на индивид число или текст."));
             if (!entity.ranges.isEmpty()) {
-                text.append(" Типът е ").append(brief(entity.ranges)).append('.');
+                text.append(L.t(" The type is ", " Типът е ")).append(brief(entity.ranges)).append('.');
             }
         } else {
-            text.append("Индивид. Конкретен обект от онтологията.");
+            text.append(L.t("Individual. A concrete object from the ontology.",
+                    "Индивид. Конкретен обект от онтологията."));
             if (!entity.types.isEmpty()) {
-                text.append(" Вид: ").append(brief(entity.types)).append('.');
+                text.append(L.t(" Kind: ", " Вид: ")).append(brief(entity.types)).append('.');
             }
         }
         return text.toString();
@@ -350,7 +361,7 @@ public final class OwlCatalog {
                 continue;
             }
             if (clazz.parents.contains(entity.name)) {
-                lines.add(clazz.name + " е подклас");
+                lines.add(clazz.name + L.t(" is a subclass", " е подклас"));
             }
             for (String restriction : clazz.restrictions) {
                 if (restriction.contains(entity.name)) {
@@ -360,7 +371,7 @@ public final class OwlCatalog {
         }
         for (OwlIndex.Entity individual : index.individuals.values()) {
             if (individual.types.contains(entity.name)) {
-                lines.add("индивид " + individual.name);
+                lines.add(L.t("individual ", "индивид ") + individual.name);
             }
             for (String link : individual.links) {
                 if (link.contains(entity.name)) {
@@ -381,15 +392,15 @@ public final class OwlCatalog {
 
     private static @NotNull String kind(OwlIndex index, OwlIndex.Entity entity) {
         if (index.classes.containsValue(entity)) {
-            return "Клас";
+            return L.t("Class", "Клас");
         }
         if (index.objectProperties.containsValue(entity)) {
-            return "Обектно свойство";
+            return L.t("Object property", "Обектно свойство");
         }
         if (index.dataProperties.containsValue(entity)) {
-            return "Свойство за данни";
+            return L.t("Data property", "Свойство за данни");
         }
-        return "Индивид";
+        return L.t("Individual", "Индивид");
     }
 
     private static @NotNull List<Integer> linesIn(PsiFile file, String name) {

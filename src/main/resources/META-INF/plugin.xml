@@ -1,9 +1,9 @@
 <idea-plugin>
     <id>kostov.owl</id>
-    <name>Kostov — Ontology, OWL, Prolog &amp; JaCaMo</name>
+    <name>Kostov - Ontology, OWL, Prolog &amp; JaCaMo</name>
     <vendor email="georgihristovkostov@gmail.com" url="https://kostovplovdiv.bg">Georgi Kostov</vendor>
     <description><![CDATA[
-        <p><b>Kostov — Ontology, OWL, Prolog &amp; JaCaMo</b> is for students and teachers
+        <p><b>Kostov - Ontology, OWL, Prolog &amp; JaCaMo</b> is for students and teachers
         who work with ontologies, Prolog, and JaCaMo.</p>
         <p>Open an OWL ontology in RDF/XML, Turtle, or OWL/XML. The plugin shows classes,
         properties, individuals, relations, attributes, and axiom counts, plus a zoomable
@@ -27,11 +27,20 @@
         the matching <code>.asl</code> file is missing beside it. In an <code>.asl</code>
         file, type <code>j-plan</code> and press Tab for a plan template, or <code>.se</code>
         for action suggestions.</p>
+        <p>The tool window, hovers, and inspections follow the IDE language:
+        English, or Bulgarian when the IDE language is Bulgarian.</p>
         <p>Author: Georgi Kostov, staff engineer.
         For any questions, advice and help:
         <a href="mailto:georgihristovkostov@gmail.com">georgihristovkostov@gmail.com</a>
         or <a href="https://kostovplovdiv.bg">kostovplovdiv.bg</a>.</p>
     ]]></description>
+    <change-notes><![CDATA[
+        <ul>
+            <li>English interface when the IDE language is not Bulgarian. Bulgarian stays when the IDE language is Bulgarian.</li>
+            <li>Declares compatibility with Kotlin K1 and K2.</li>
+            <li>Drops experimental and deprecated platform APIs reported by the Marketplace verifier.</li>
+        </ul>
+    ]]></change-notes>
     <depends>com.intellij.modules.platform</depends>
     <depends optional="true" config-file="kostov-owl-kotlin.xml">org.jetbrains.kotlin</depends>
     <depends optional="true" config-file="kostov-jason-run.xml">com.intellij.modules.java</depends>

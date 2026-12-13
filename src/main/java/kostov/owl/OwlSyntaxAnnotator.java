@@ -11,6 +11,7 @@ import org.apache.jena.riot.RDFParser;
 import org.apache.jena.riot.RiotException;
 import org.apache.jena.riot.system.ErrorHandler;
 import org.apache.jena.riot.system.StreamRDFLib;
+import kostov.i18n.L;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -67,7 +68,7 @@ public final class OwlSyntaxAnnotator extends ExternalAnnotator<OwlSyntaxAnnotat
                     .parse(StreamRDFLib.sinkNull());
         } catch (RiotException exception) {
             if (issues.isEmpty()) {
-                issues.add(new Issue(0, 1, "Файлът не се чете: " + clean(exception.getMessage())));
+                issues.add(new Issue(0, 1, L.t("The file cannot be read: ", "Файлът не се чете: ") + clean(exception.getMessage())));
             }
         } catch (RuntimeException exception) {
             return issues.isEmpty() ? null : issues;
@@ -113,12 +114,12 @@ public final class OwlSyntaxAnnotator extends ExternalAnnotator<OwlSyntaxAnnotat
             return;
         }
         int at = offset(text, (int) line, (int) column);
-        issues.add(new Issue(at, at + 1, "Синтактична грешка: " + clean(message)));
+        issues.add(new Issue(at, at + 1, L.t("Syntax error: ", "Синтактична грешка: ") + clean(message)));
     }
 
     private static String clean(String message) {
         if (message == null || message.isBlank()) {
-            return "файлът не е валиден RDF.";
+            return L.t("the file is not valid RDF.", "файлът не е валиден RDF.");
         }
         String line = message.strip();
         int newline = line.indexOf('\n');
